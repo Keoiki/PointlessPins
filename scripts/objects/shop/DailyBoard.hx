@@ -87,11 +87,11 @@ class DailyBoard extends FunkinGroup
                 dailiesList += songNameToAdd + variationToAdd;
                 if (i < FunkBucks.dailySongCount - 1) dailiesList += "\n";
             }
-            return '<b><c=00FF00>Dailies</c>\n${dailiesList}</b>';
+            return '<b><c=00FF00>Daily Songs</c>\n${dailiesList}</b>';
         }
         else
         {
-            return "<b><c=00FF00>Dailies</c>\n\nNone!\nCome back\ntomorrow!</b>";
+            return "<b><c=00FF00>Daily Songs</c>\n\nNone!\nCome back\ntomorrow!</b>";
         }
     }
 }
