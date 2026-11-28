@@ -99,7 +99,7 @@ class ConverseApril extends DialogBase
             }
         });
 
-        shop.shopkeeper.playAnimation('normal', true, true);
+        shop.shopkeeper.playAnimSwap('normal', 'side', 'normal', true, true);
         shop.dialog = dialog;
         shop.add(dialog);
     }

@@ -104,7 +104,7 @@ class ExchangeApril extends DialogBase
 
         if (pinOrder > 0)
         {
-            FunkBucks.moneyHUD.setDisplay(false, true);
+            shop.moneyHUD.setDisplay(false, true);
         }
 
         shop.dialog = dialog;

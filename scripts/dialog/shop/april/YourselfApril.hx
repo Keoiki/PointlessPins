@@ -75,7 +75,6 @@ class YourselfApril extends DialogBase
 
     override function finish():Void
     {
-        shop.shopkeeper.playAnimSwap('normal', 'side', 'normal');
         new ConverseApril('aboutYourself');
     }
 }

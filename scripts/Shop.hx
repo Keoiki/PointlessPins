@@ -650,8 +650,6 @@ class Shop extends MusicBeatState
                 return;
             }
 
-            return;
-
             new FlxTimer().start(0.5, function(_:FlxTimer)
             {
                 new ConverseApril();

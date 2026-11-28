@@ -223,7 +223,6 @@ class Dialogue extends FunkinGroup
     {
         super.update(elapsed);
 
-        patternShader.update(elapsed);
         if (!hasEnded && !justStarted)
         {
             if (isDelayed && !isResponding)
@@ -271,8 +270,11 @@ class Dialogue extends FunkinGroup
             {
                 this.kill();
                 this.destroy();
+                return;
             }
         }
+
+        patternShader.update(elapsed);
     }
 
     public function doNextLine():Void
