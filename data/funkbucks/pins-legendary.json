@@ -1,0 +1,12 @@
+{
+    "name": "Legendary",
+    "color": "FFB51C",
+    "order": 400,
+    "pins":
+    [
+        { "id": "hundrec", "name": "Hundrec", "description": "\"This is Hundrec, Production Manager for The Funkin' Crew.\"" },
+        { "id": "whitty", "name": "Whitty", "source": "Vs. Whitty #MOD#" },
+        { "id": "hex", "name": "Hex", "source": "Vs. Hex #MOD#" },
+        { "id": "rank-goldperfect", "name": "Golden Perfect Rank", "description": "Did you know this rank grants an extra +50% FunkBucks? <s=0.75><c=FFB51C>Well now you do.</c></s>", "special": true, "lockedText": "Complete any song with a certain rank." }
+    ]
+}

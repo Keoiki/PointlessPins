@@ -1,0 +1,13 @@
+{
+    "name": "Special",
+    "color": "FF4C50",
+    "order": 700,
+    "pins":
+    [
+        { "id": "spaghetti", "name": "Spaghetti", "description": "This isn't a hotspot, sorry!", "special": true, "lockedText": "Complete a certain song." },
+        { "id": "rank-loss", "name": "Loss Rank", "description": "Wow, you suck.", "special": true, "lockedText": "Complete any song with a certain rank." },
+        { "id": "newgrounds", "name": "Newgrounds", "special": true, "lockedText": "Log-in to Friday Night Funkin' with Newgrounds." },
+        { "id": "shockedcat", "name": "Shocked Cat", "description": "https://www.youtube.com/watch?v=VuYmOeiScv4&t=380s", "special": true, "lockedText": "Get surprised!" },
+        { "id": "tuntematon", "name": "", "special": true, "hidden": true }
+    ]
+}

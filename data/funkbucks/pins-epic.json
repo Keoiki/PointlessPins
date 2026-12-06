@@ -1,0 +1,18 @@
+{
+    "name": "Epic",
+    "color": "A426FF",
+    "order": 300,
+    "pins":
+    [
+        { "id": "melodystone", "name": "Melody Stone", "description": "Rare, Blue, and Sparkly! <c=67B1D8>Ophelia</c> loves these.", "special": true, "lockedText": "Earn a total of 5 Melody Stones." },
+        { "id": "ophelia-business", "name": "Ophelia <s=0.5>(Business)</s>", "description": "Very strict with her rules.", "special": true, "lockedText": "#APRIL_PURCHASE#", "hidden": true },
+        { "id": "polymod", "name": "Polymod", "description": "Polymore!" },
+        { "id": "funkbuck-pixel", "name": "Pixelated FunkBuck", "description": "Your pixelated currency!", "special": true, "lockedText": "#APRIL_PURCHASE#", "pixel": true, "scale": 5 },
+        { "id": "rank-perfect", "name": "Perfect Rank", "description": "Now go for the golden one!", "special": true, "lockedText": "Complete any song with a certain rank." },
+        { "id": "glimmeringpouch", "name": "Glimmering Pouch", "special": true, "lockedText": "Open a total of 40 Glimmering Pouches." },
+        { "id": "psychic-mindgames", "name": "Psychic", "source": "Mind Games #MOD#" },
+        { "id": "kb", "name": "KB", "source": "QT: Rewired #MOD#" },
+        { "id": "smoothjazz-mdk", "name": "Smooth Jazz", "description": "Jazz so good(?) it's criminal.", "source": "MDK #INTERNET#" },
+        { "id": "violastro-vv", "name": "Violastro", "description": "Don't mistake his eyes for mere shades.", "source": "Vibrant Venture #GAME#" }
+    ]
+}

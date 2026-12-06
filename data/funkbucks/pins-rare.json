@@ -1,0 +1,24 @@
+{
+    "name": "Rare",
+    "color": "2A4DFF",
+    "order": 200,
+    "pins":
+    [
+        { "id": "nessie-funkinnews", "name": "Nessie", "source": "\"Funkin News\" Twitter #INTERNET#" },
+        { "id": "ophelia", "name": "Ophelia", "description": "You'll stop annoying her now, right?", "special": true, "lockedText": "It wouldn't be smart to annoy <c=67B1D8>her.</c>", "hidden": true },
+        { "id": "april", "name": "April", "description": "Cares little for <c=67B1D8>Ophelia's</c> rules.", "special": true, "lockedText": "#APRIL_PURCHASE#" },
+        { "id": "funkbuck", "name": "FunkBuck", "description": "Your local currency!", "special": true, "lockedText": "Earn a total of 25000 FunkBucks." },
+        { "id": "haxeui", "name": "HaxeUI", "description": "It either doesn't work or doesn't work." },
+        { "id": "pushpin", "name": "Pin", "description": "No no, wrong type of pin!" },
+        { "id": "pinhead", "name": "Pinhead", "description": "are you fucking kidding me" },
+        { "id": "difficultystar", "name": "Blue Flamed Star", "description": "That looks really difficult!", "special": true, "lockedText": "Complete a base game song with a difficulty of 11 or higher.", "hidden": true },
+        { "id": "rank-excellent", "name": "Excellent Rank", "description": "It pains to get a single Bad and getting this rank.", "special": true, "lockedText": "Complete any song with a certain rank." },
+        { "id": "fancycoffret", "name": "Fancy Coffret", "special": true, "lockedText": "Open a total of 50 Fancy Coffrets." },
+        { "id": "qt", "name": "QT", "source": "QT: Rewired #MOD#" },
+        { "id": "sky-redux", "name": "Sky", "source": "Heartbreak Havoc #MOD#" },
+        { "id": "sky", "name": "Sky", "description": "No no, wrong type of sky!" },
+        { "id": "opheebop-ssn", "name": "Opheebop", "description": "Freedom!", "source": "Salty's Sunday Night #MOD#" },
+        { "id": "nikku-hotline", "name": "Nikku", "source": "Hotline 024 #MOD#" },
+        { "id": "hatkid-ahit", "name": "Hat Kid", "description": "Has anyone seen her lost Time Pieces?", "source": "A Hat in Time #GAME#" }
+    ]
+}

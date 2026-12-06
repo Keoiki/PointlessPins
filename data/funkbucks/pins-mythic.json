@@ -1,0 +1,11 @@
+{
+    "name": "Mythic",
+    "color": "FF57F7",
+    "order": 500,
+    "pins":
+    [
+        { "id": "weekend1kid", "name": "Leashed Kid" },
+        { "id": "true", "name": "True...", "description": "The Funkin' Contributors told me to add this one." },
+        { "id": "charon-adofai", "name": "Charon", "description": "\"If I need to I will reincarnate and let <c=FACD70>samsara</c> burn!\" · . ° (≥O≤) ° . ·\n<a=0.75><s=0.75><i><c=FC727C>REINCARNA✝ION!! Idol Graduation</c> - <c=7773FC>Cosmic Radio 2024</c></i></s></a>", "source": "A Dance of <c=F76243>Fire</c> and <c=5CAADC>Ice</c> #GAME#" }
+    ]
+}

@@ -1,12 +1,13 @@
 ## Adding a new Pin
 
-Adding a new pin is as simple as a json merge! Create a `pins.json` in `_merge/YOURMOD/data/funkbucks/` and put the following in:
+Adding a new pin is as simple as a json merge! Create a `pins-RARITY.json` in `_merge/YOURMOD/data/funkbucks/` and put the following in:
 ```json
 [
-    { "op": "add", "path": "/Common/pins/-", "value": { "id": "merge-test", "name": "Merging Test Pin" }}
+    { "op": "add", "path": "/pins/-", "value": { "id": "merge-test", "name": "Merging Test Pin" }},
+    { "op": "add", "path": "/pins/-", "value": { "id": "merge-test-2", "name": "Merging Test Pin, the epic sequel" }}
 ]
 ```
-Remember to change the `id` and `name`. The `Common` can be changed to a different rarity to add a pin into that one instead. `Common`, `Uncommon`, `Rare`, `Epic`, `Legendary`, `Mythic`, `Divine`, and `Special` are valid rarities by default.
+Remember to change the `id` and `name`. For the filename `pins-RARITY.json`, replace `RARITY` with any of the following: `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, or `special`.
 
 Images for pins are found in `ui/funkbucks/pins/`. Create this location within your mod to add the pin sprites into.
 
@@ -22,6 +23,7 @@ Valid pin fields are:
     * INTERNET
     * GAME
   * All tags are enclosed in "#" (such as `#MOD#`) and are lowercased in the code for the tag checking.
+* `pixel`: Used to disable anti-aliasing on a pin if set to `true`. You can either scale the pin up in a separate program or use the `scale` field. `Optional.`
 * `special`: Used to make a pin a single-time unlock. Also makes it unobtainable from Boxes. You must create an unlock condition yourself. `Optional.`
 * `lockedText`: Used to show a different text when hovered over in the Pin Board while the Pin is still locked. `Optional, but heavily recommended if special is true.`
 * `hidden`: Used to completely hide a Pin from the board until it's unlocked. It also isn't counted for in the Rarity and Total counts while locked. `Optional.`
@@ -47,12 +49,16 @@ openSubState(substate);
 
 ## Adding a new Rarity
 
-Adding a new rarity is just another json merge. You must give it an order, so it gets sorted properly, a color, and a pins array.
+Adding a new rarity is as easy as making a new json file in your mod at `data/funkbucks/pins-YourRarity.json`. The name of the file doesn't matter that much, but it must start with `pins`, the `-YourRarity` is really only there for organization purposes.
+
+You must give it a name, an order, so it gets sorted properly, a color, and a pins array.
 ```json
-[
-    { "op": "add", "path": "/Trash", "value": { "order": 800, "color": "404040", "pins": [] }},
-    { "op": "add", "path": "/Trash/pins/-", "value": { "id": "merge-test", "name": "Merging Test Pin" }}
-]
+{
+    "name": "YourRarity",
+    "color": "123456",
+    "order": 99999,
+    "pins": [ ]
+}
 ```
 The order value for all default rarities is at every 100, with Common at `0` and Special at `700`.
 If a rarity has no pins it won't show up on the Pin Board. (Like with `Divine` currently.)

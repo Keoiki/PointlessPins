@@ -53,8 +53,8 @@ class FunkBucks extends Module
     // Yeeeeaaaah I don't want people changing this
     @:unreflective static final supportedModdedVariations:Array<String> = ['remnants', 'bfremnants', 'gooey', 'spookymod', 'reimu', 'qt', 'hundrec'];
 
-	public static var pinData:Array<PinRarity>;
-    public static var boxData:Array<BoxData>;
+	public static var pinData:Array<PinRarity> = [];
+    public static var boxData:Array<BoxData> = [];
     public static var isMouseActive:Bool = false;
     public static var isMouseTooFast:Bool = false;
     public static var dialogueActive:Bool = false;
@@ -151,7 +151,12 @@ class FunkBucks extends Module
      */
     function loadData():Void
     {
-        FunkBucks.pinData = SerializerUtil.fromJSON(Assets.getText(Paths.json('data/funkbucks/pins.json')));
+        final pinRarities:Array<String> = Assets.listDataFilesInPath('data/funkbucks/pins', '.json');
+        for (rarity in pinRarities)
+        {
+            final rarityData:PinRarity = SerializerUtil.fromJSON(Assets.getText(Paths.json('data/funkbucks/pins$rarity.json')));
+            FunkBucks.pinData.push(rarityData);
+        }
         var rarityByOrder = function(a:PinRarity, b:PinRarity)
         {
             return FlxSort.byValues(-1, a.order, b.order);
