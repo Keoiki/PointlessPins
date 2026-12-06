@@ -60,7 +60,7 @@ class ConverseApril extends DialogBase
         {
             if (FunkBucks.skipTalking.contains(code)) return;
             if (!shouldTalk) return;
-            if (playSound) FunkinSound.playOnce(Paths.sound(dialogueSound + FlxG.random.int(dialogueSoundRange[0], dialogueSoundRange[1])), 1.0);
+            if (playSound) FunkinSound.playOnce(dialogueSound + FlxG.random.int(dialogueSoundRange[0], dialogueSoundRange[1]), 1.0);
             if (playAnim) shop.shopkeeper.talk();
         }
 

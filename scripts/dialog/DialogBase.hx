@@ -28,7 +28,7 @@ class DialogBase
 
     var overrideAnim:Null<String> = null;
 
-    var dialogueSound:String = "chartingSounds/keyboard";
+    var dialogueSound:String = "ui/funkbucks/sounds/keyboard-";
     var dialogueSoundRange:Array<Int> = [1, 3];
 
     /**
@@ -64,7 +64,7 @@ class DialogBase
         FlxTween.tween(shop.camera, { zoom: shop.savedCamZoom }, 1, { ease: FlxEase.cubeOut });
 
         shop.showMenuItems(true);
-        Shop.instance.moneyHUD.setDisplay(true, true);
+        shop.moneyHUD.setDisplay(true, true);
     }
 
     /**

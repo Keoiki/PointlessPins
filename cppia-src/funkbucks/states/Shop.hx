@@ -637,7 +637,6 @@ class Shop extends MusicBeatState
 
         if (FlxG.keys.justPressed.THREE || (TouchUtil.pressAction(shopkeeperHitbox) && !FunkBucks.isMouseTooFast && !TouchUtil.overlaps(coolBackButton, cameraHUD)))
         {
-            /*
             if (isShopkeeperGone || !shopkeeper.canInterract)
             {
                 FlxTween.completeTweensOf(statusText);
@@ -647,8 +646,7 @@ class Shop extends MusicBeatState
 
             new FlxTimer().start(0.5, function(_:FlxTimer)
             {
-                //new ConverseApril();
-                //FunkBucks.startDialogue('funkbucks.dialogue.shop.april.ConverseApril');
+                FunkBucks.startDialogue('funkbucks.dialog.shop.april.ConverseApril');
             });
 
             disallowInputs = true;
@@ -658,7 +656,6 @@ class Shop extends MusicBeatState
             FlxTween.tween(camera, { zoom: 1.5 }, 1, { ease: FlxEase.cubeOut });
             moneyHUD.setDisplay(false, false, 0);
             coolBackButton.visible = false;
-            */
         }
 
         // Stats

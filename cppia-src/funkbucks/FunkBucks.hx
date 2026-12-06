@@ -34,6 +34,7 @@ import funkin.util.SerializerUtil;
 import funkin.util.TouchUtil;
 import funkin.util.VersionUtil;
 import lime.app.Application;
+import polymod.hscript.PolymodScriptBridge;
 using StringTools;
 
 //@:nullSafety
@@ -549,6 +550,11 @@ class FunkBucks extends Module
     public static function addPinToUnlockQueue(pinID:String):Void
     {
         FunkBucks.pushPinToUnlockQueue(pinID);
+    }
+
+    public static function startDialogue(clsName:String, ?args:Array<Dynamic>):Dynamic
+    {
+        return PolymodScriptBridge.instantiate(clsName, 'funkbucks.dialog.DialogBase', args);
     }
 }
 

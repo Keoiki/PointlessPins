@@ -18,11 +18,12 @@ class ZipUtil
         '.gitignore',
         'astc-data.json',
         'planned-changelog.md',
-        'data/funkbucks/awards.json',
         'build.ps1',
+        'funkbucks_classes.info',
+        'version.txt',
+        'data/funkbucks/awards.json',
         'scripts/import.hx',
         'scripts/PinStickerPack.hx',
-        'funkbucks_classes.info',
         'ui/quick-panel/buttons/funkbucks-export.hx',
         'ui/quick-panel/buttons/funkbucks-export.json'
     ];
