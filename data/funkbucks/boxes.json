@@ -38,7 +38,7 @@
             [ "Legendary", 2.5 ],
             [ "Mythic", 1 ]
         ],
-        "cost": 200,
+        "cost": 150,
         "order": 200
     },
     {
@@ -52,7 +52,7 @@
             [ "Legendary", 20 ],
             [ "Mythic", 5 ]
         ],
-        "cost": 600,
+        "cost": 400,
         "order": 300
     }
 ]

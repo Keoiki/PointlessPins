@@ -3,28 +3,28 @@ package funkbucks.objects;
 import balphabet.BAText;
 import flixel.addons.display.FlxSliceSprite;
 import flixel.math.FlxRect;
-import funkin.graphics.FunkinSprite;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
 import funkin.group.FunkinGroup;
 
 /**
  * This class displays a cool keycap sprite with a letter.
- * Only really has space for 1 letter though, so "ESC" isn't going to work too well..
  */
-class KeyCap extends FunkinGroup
+class Keycap extends FunkinGroup<Dynamic>
 {
-    public var keycap:FunkinSprite;
+    public var keycap:FlxSliceSprite;
     public var letter:BAText;
 
     public function new(x:Float, y:Float, character:String, ?keywidth:Null<Float> = 70, ?isUI:Null<Bool> = true):Void
     {
         super(x, y);
 
-        keycap = new FlxSliceSprite(Assets.getBitmapData("ui/funkbucks/keycap-70x70.png"), FlxRect.get(13, 0, 44, 70), keywidth, 70);
+        keycap = new FlxSliceSprite(Assets.getBitmapData(Paths.image('ui/funkbucks/keycap-70x70.png')), FlxRect.get(13, 0, 44, 70), keywidth, 70);
         keycap.zIndex = this.zIndex;
         this.add(keycap);
 
         letter = new BAText(0, 0, character);
-        letter.alignment = "center";
+        letter.alignment = 'center';
         letter.localX = keycap.width / 2;
         letter.localY = 10;
         letter.localScale.set(0.6, 0.6);

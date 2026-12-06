@@ -1,7 +1,7 @@
 package funkbucks.dialog.shop.april;
 
 import funkbucks.FunkBucks;
-import funkbucks.Shop;
+import funkbucks.states.Shop;
 import funkbucks.dialog.DialogBase;
 import funkin.audio.FunkinSound;
 
@@ -110,7 +110,7 @@ class ConverseApril extends DialogBase
 
         options.push(['Nothing!', 'close']);
 
-        if (FunkBucks.getBlueJewels() > 0 || FunkBucks.getBlueJewelsLifetime() > 0)
+        if (FBSave.getMelodyStones() > 0 || FBSave.getMelodyStonesTotal() > 0)
         {
             options.push(['${FBIcon.Jewel} <c=82E9FF>Exchange</c>', 'exchange']);
         }
@@ -119,7 +119,7 @@ class ConverseApril extends DialogBase
         options.push(['About <c=67B1D8>Ophelia</c>', 'aboutOphelia']);
         options.push(['${FBIcon.Buck} FunkBucks', 'funkbucks']);
 
-        if (FunkBucks.getBlueJewels() > 0 || FunkBucks.getBlueJewelsLifetime() > 0)
+        if (FBSave.getMelodyStones() > 0 || FBSave.getMelodyStonesTotal() > 0)
         {
             options.push(['${FBIcon.Jewel} Melody Stones', 'melodyStones']);
         }

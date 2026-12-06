@@ -1,36 +1,44 @@
-package funkbucks;
+package funkbucks.states;
 
 import balphabet.BAText;
+import flixel.FlxG;
 import flixel.FlxObject;
+import flixel.FlxSprite;
+import flixel.FlxState;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
-import funkbucks.dialog.shop.april.AprilIntro;
-import funkbucks.dialog.shop.april.ConverseApril;
-import funkbucks.dialog.shop.ophelia.ConverseOphelia;
-import funkbucks.objects.KeyCap;
+import funkbucks.FBSave;
+//import funkbucks.dialog.shop.april.AprilIntro;
+//import funkbucks.dialog.shop.april.ConverseApril;
+//import funkbucks.dialog.shop.ophelia.ConverseOphelia;
 import funkbucks.objects.Dialogue;
+import funkbucks.objects.Keycap;
+import funkbucks.objects.Shopkeeper;
 import funkbucks.objects.shop.Clock;
 import funkbucks.objects.shop.DailyBoard;
 import funkbucks.objects.shop.StatsSheet;
 import funkbucks.objects.ui.BackButton;
 import funkbucks.objects.ui.MoneyHUD;
+//import funkbucks.states.PinUnlockState;
+import funkin.assets.Assets.AssetType;
 import funkin.assets.Paths;
 import funkin.api.newgrounds.NewgroundsClient;
 import funkin.audio.FunkinSound;
 import funkin.graphics.FunkinCamera;
 import funkin.graphics.FunkinSprite;
-import funkin.mobile.ui.FunkinBackButton;
 import funkin.ui.MusicBeatState;
 import funkin.ui.mainmenu.MainMenuState;
 import funkin.ui.quickpanel.QuickPanelState;
-import funkin.ui.transition.FadeType;
 import funkin.ui.transition.Transition;
-import funkin.ui.transition.TransitionType;
+import funkin.ui.transition.Transition.FadeType;
+import funkin.ui.transition.Transition.TransitionType;
 import funkin.util.TouchUtil;
+import openfl.display.BlendMode;
 using StringTools;
+using funkin.util.tools.ArrayTools;
 
 class Shop extends MusicBeatState
 {
@@ -67,25 +75,25 @@ class Shop extends MusicBeatState
     public var dailyBoard:DailyBoard;
     // public var cloverEventButton:FunkinSprite;
 
-    var counterItems = [];
+    var counterItems:Array<FlxSprite> = [];
     public var skcItem1:FunkinSprite;
     public var skcItem2:FunkinSprite;
 
     public var iconPins:FunkinSprite;
     var lablePins:BAText;
-    var keycapPins:KeyCap;
+    var keycapPins:Keycap;
 
     public var iconBoxes:FunkinSprite;
     var lableBoxes:BAText;
-    var keycapBoxes:KeyCap;
+    var keycapBoxes:Keycap;
 
     public var iconConverse:FunkinSprite;
     var lableConverse:BAText;
-    var keycapConverse:KeyCap;
+    var keycapConverse:Keycap;
 
     public var iconStats:FunkinSprite;
     var lableStats:BAText;
-    var keycapStats:KeyCap;
+    var keycapStats:Keycap;
     var viewingStats:Bool = false;
     var statsSheet:StatsSheet;
 
@@ -108,10 +116,6 @@ class Shop extends MusicBeatState
             case "IMAGE":
             {
                 result.appendUnique([
-                    Paths.animateAtlas('ui/funkbucks/shop/april').image(),
-                    Paths.animateAtlas('ui/funkbucks/shop/april-eyes').image(),
-                    Paths.animateAtlas('ui/funkbucks/shop/april-mouth').image(),
-                    Paths.animateAtlas('ui/funkbucks/shop/lamp').image(),
                     Paths.image('ui/funkbucks/shop/april-chipbag'),
                     Paths.image('ui/funkbucks/shop/april-drink'),
                     Paths.image('ui/funkbucks/shop/clock'),
@@ -128,22 +132,25 @@ class Shop extends MusicBeatState
                     Paths.image('ui/funkbucks/shop/wall'),
                     Paths.image('ui/funkbucks/backbutton')
                 ]);
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april').image());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april-eyes').image());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april-mouth').image());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/lamp').image());
             }
             case "SOUND":
             {
                 // Yes, this is just "Artistic Expression", so why is it copied over here separately?
                 // Mobile versions lack chart editor, thus their assets aren't included, that includes the song.
-                result.push(Paths.music("ui/funkbucks/shop/shop"));
+                result.push(Paths.file('ui/funkbucks/shop/shop', 'ogg'));
             }
             case "JSON":
             {
-                result.appendUnique([
-                    Paths.animateAtlas('ui/funkbucks/shop/april').json(),
-                    Paths.animateAtlas('ui/funkbucks/shop/april-eyes').json(),
-                    Paths.animateAtlas('ui/funkbucks/shop/april-mouth').json(),
-                    Paths.animateAtlas('ui/funkbucks/shop/lamp').json()
-                ]);
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april').json());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april-eyes').json());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/april-mouth').json());
+                result.appendUnique(Paths.animateAtlas('ui/funkbucks/shop/lamp').json());
             }
+            default:
         }
 
         return result;
@@ -159,12 +166,12 @@ class Shop extends MusicBeatState
         Shop.instance = this;
 
         if (FlxG.random.bool(0.05)) FunkBucks.pushPinToUnlockQueue("shockedcat");
-        if (FunkBucks.getFunkCoinsLifetime() >= 25000) FunkBucks.pushPinToUnlockQueue("funkbuck");
-        if (FunkBucks.getBlueJewelsLifetime() >= 5) FunkBucks.pushPinToUnlockQueue("melodystone");
-        if (FunkBucks.getOpenedBoxCount("cardboard") >= 100) FunkBucks.pushPinToUnlockQueue("cardboardbox");
-        if (FunkBucks.getOpenedBoxCount("smallgiftbox") >= 75) FunkBucks.pushPinToUnlockQueue("smallgiftbox");
-        if (FunkBucks.getOpenedBoxCount("fancycoffret") >= 50) FunkBucks.pushPinToUnlockQueue("fancycoffret");
-        if (FunkBucks.getOpenedBoxCount("glimmeringpouch") >= 40) FunkBucks.pushPinToUnlockQueue("glimmeringpouch");
+        if (FBSave.getFunkBucksTotal() >= 25000) FunkBucks.pushPinToUnlockQueue("funkbuck");
+        if (FBSave.getMelodyStonesTotal() >= 5) FunkBucks.pushPinToUnlockQueue("melodystone");
+        if (FBSave.getOpenedBoxCount("cardboard") >= 100) FunkBucks.pushPinToUnlockQueue("cardboardbox");
+        if (FBSave.getOpenedBoxCount("smallgiftbox") >= 75) FunkBucks.pushPinToUnlockQueue("smallgiftbox");
+        if (FBSave.getOpenedBoxCount("fancycoffret") >= 50) FunkBucks.pushPinToUnlockQueue("fancycoffret");
+        if (FBSave.getOpenedBoxCount("glimmeringpouch") >= 40) FunkBucks.pushPinToUnlockQueue("glimmeringpouch");
 
         camera.bgColor = 0xFF616182;
 
@@ -186,10 +193,10 @@ class Shop extends MusicBeatState
 
         // Money HUD is now shop exclusive because PLUGINS FUCKING SUCK ASS !!!!!!!!!!!!!!!!!
         moneyHUD = new MoneyHUD(FlxG.width - 25, 25);
-        moneyHUD.cameras [cameraHUD];
+        moneyHUD.cameras = [cameraHUD];
         add(moneyHUD);
 
-        final skName:String = FunkBucks.getShopkeeper();
+        final skName:String = 'april';
 
         if (FlxG.random.bool(1))
         {
@@ -200,7 +207,7 @@ class Shop extends MusicBeatState
             }
         }
 
-        if (isShopkeeperGone || Shopkeeper.caught)
+        if (isShopkeeperGone)
         {
             FlxG.sound.music.stop();
         }
@@ -239,7 +246,7 @@ class Shop extends MusicBeatState
         lighting = new FunkinSprite(-800, -440).makeSolidColor(3000, 1600, 0xFFFFC38B);
         lighting.zIndex = 10000;
         lighting.scrollFactor.set(0, 0);
-        lighting.blend = 14;
+        lighting.blend = BlendMode.SUBTRACT;
         lighting.alpha = isShopkeeperGone ? 0.35 : 0;
         add(lighting);
 
@@ -296,25 +303,12 @@ class Shop extends MusicBeatState
             add(skcItem2);
         }
 
-        if (Shopkeeper.caught)
-        {
-            remove(dailyBoard);
-            remove(fbStack1);
-            remove(fbStack2);
-            remove(fbStack3);
-            lighting.alpha = 0.9;
-        }
-        else
-        {
-            counterItems.push(fbStack1);
-            counterItems.push(fbStack2);
-            counterItems.push(fbStack3);
-        }
+        counterItems.push(fbStack1);
+        counterItems.push(fbStack2);
+        counterItems.push(fbStack3);
 
         for (i in 0...3)
         {
-            if (Shopkeeper.caught) break;
-
             var lamp:FunkinSprite = new FunkinSprite(-400 + (i * 1020) - spriteNudge, -460, "ui/funkbucks/shop/lamp");
             lamp.zIndex = 2000;
             lamp.scrollFactor.set(1.1, 1.0);
@@ -369,19 +363,19 @@ class Shop extends MusicBeatState
         counterItems.push(lableStats);
 
         #if !mobile
-        keycapPins = new KeyCap(lablePins.x - 33, 570, "1", null, false);
+        keycapPins = new Keycap(lablePins.x - 33, 570, "1", null, false);
         keycapPins.zIndex = 512;
         add(keycapPins);
 
-        keycapBoxes = new KeyCap(lableBoxes.x - 33, 570, "2", null, false);
+        keycapBoxes = new Keycap(lableBoxes.x - 33, 570, "2", null, false);
         keycapBoxes.zIndex = 514;
         add(keycapBoxes);
 
-        keycapConverse = new KeyCap(lableConverse.x - 33, 570, "3", null, false);
+        keycapConverse = new Keycap(lableConverse.x - 33, 570, "3", null, false);
         keycapConverse.zIndex = 518;
         add(keycapConverse);
 
-        keycapStats = new KeyCap(lableStats.x - 33, 570, "4", null, false);
+        keycapStats = new Keycap(lableStats.x - 33, 570, "4", null, false);
         keycapStats.zIndex = 520;
         add(keycapStats);
 
@@ -414,29 +408,29 @@ class Shop extends MusicBeatState
         statsSheet.cameras = [cameraHUD];
         add(statsSheet);
 
-        if (FunkBucks.isModOutdated && !FunkBucks.hasShownUpdateToast)
-        {
-            var alert:BAText = new BAText(30, 30,
-                '<c=FFB51C><b>New version is available:</c> <c=00FF00>${FunkBucks.updateNewVersion}</c>\n<s=0.75>${FunkBucks.updatePatchnotes}</s></b>',
-                { lineHeight: 60 });
-            alert.scale.set(0.4, 0.4);
-            alert.zIndex = 100000;
-            add(alert);
-            alert.cameras = [cameraHUD];
+        //if (FunkBucks.isModOutdated && !FunkBucks.hasShownUpdateToast)
+        //{
+            //var alert:BAText = new BAText(30, 30,
+                //'<c=FFB51C><b>New version is available:</c> <c=00FF00>${FunkBucks.updateNewVersion}</c>\n<s=0.75>${FunkBucks.updatePatchnotes}</s></b>',
+                //{ lineHeight: 60 });
+            //alert.scale.set(0.4, 0.4);
+            //alert.zIndex = 100000;
+            //add(alert);
+            //alert.cameras = [cameraHUD];
 
-            var alertBG:FunkinSprite = new FunkinSprite(0, 0).makeSolidColor(alert.width + 60, alert.height + 60, 0xFF000000);
-            alertBG.zIndex = 99999;
-            alertBG.alpha = 0.5;
-            alertBG.cameras = [cameraHUD];
-            add(alertBG);
-            
-            new FlxTimer().start(14, (_:FlxTimer) -> {
-                FlxTween.tween(alert, { alpha: 0 }, 2, { ease: FlxEase.quintOut });
-                FlxTween.tween(alertBG, { alpha: 0 }, 2, { ease: FlxEase.quintOut });
-            });
+            //var alertBG:FunkinSprite = new FunkinSprite(0, 0).makeSolidColor(alert.width + 60, alert.height + 60, 0xFF000000);
+            //alertBG.zIndex = 99999;
+            //alertBG.alpha = 0.5;
+            //alertBG.cameras = [cameraHUD];
+            //add(alertBG);
+            //
+            //new FlxTimer().start(14, (_:FlxTimer) -> {
+                //FlxTween.tween(alert, { alpha: 0 }, 2, { ease: FlxEase.quintOut });
+                //FlxTween.tween(alertBG, { alpha: 0 }, 2, { ease: FlxEase.quintOut });
+            //});
 
-            FunkBucks.hasShownUpdateToast = true;
-        }
+            //FunkBucks.hasShownUpdateToast = true;
+        //}
 
         persistentUpdate = true;
 
@@ -448,16 +442,16 @@ class Shop extends MusicBeatState
             constructOldShop();
         }
 
-        var bound001:FunkinSprite = new FunkinSprite(10000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
-        bound001.zIndex = 88888888;
+        //var bound001:FunkinSprite = new FunkinSprite(10000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
+        //bound001.zIndex = 88888888;
         // add(bound001);
 
-        var bound002:FunkinSprite = new FunkinSprite(30000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
-        bound002.zIndex = 88888888;
+        //var bound002:FunkinSprite = new FunkinSprite(30000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
+        //bound002.zIndex = 88888888;
         // add(bound002);
 
-        var bound002:FunkinSprite = new FunkinSprite(50000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
-        bound002.zIndex = 88888888;
+        //var bound002:FunkinSprite = new FunkinSprite(50000, wall.y).makeSolidColor(3, wall.height, 0xFFFF0000);
+        //bound002.zIndex = 88888888;
         // add(bound002);
 
         camera.minScrollX = wall.x - leftXLimit;
@@ -571,7 +565,7 @@ class Shop extends MusicBeatState
             FlxTween.tween(coolBackButton, { alpha: 0 }, 1, { ease: FlxEase.cubeIn });
             FlxTween.tween(camera, { zoom: 1.5 }, 1, { ease: FlxEase.cubeIn });
             moneyHUD.setDisplay(false, false, 0);
-            FlxTween.tween(screenBlack, { alpha: 0.8 }, 1, { ease: FlxEase.cubeIn, onComplete: function()
+            FlxTween.tween(screenBlack, { alpha: 0.8 }, 1, { ease: FlxEase.cubeIn, onComplete: function(_:FlxTween)
             {
                 Transition.openSubState(() -> substate, {
                     assetQuery: PinBoard.queryAssets,
@@ -593,7 +587,7 @@ class Shop extends MusicBeatState
 
         if (FlxG.keys.justPressed.TWO || (TouchUtil.pressAction(iconBoxes) && !FunkBucks.isMouseTooFast && !TouchUtil.overlaps(coolBackButton, cameraHUD)))
         {
-            if (isShopkeeperGone || Shopkeeper.caught)
+            if (isShopkeeperGone)
             {
                 FlxTween.completeTweensOf(statusText);
                 FlxTween.tween(statusText, { alpha: 1 }, 2, { ease: FlxEase.cubeOut, type: 16 });
@@ -605,7 +599,7 @@ class Shop extends MusicBeatState
             showMenuItems(false);
             savedCamZoom = camera.zoom;
 
-            var substate = new BoxSubMenu();
+            var substate = new BoxMenu();
             substate.closeCallback = function()
             {
                 QuickPanelState.instance.allowOpen = true;
@@ -621,10 +615,10 @@ class Shop extends MusicBeatState
             FlxTween.tween(coolBackButton, { alpha: 0 }, 1, { ease: FlxEase.cubeIn });
             FlxTween.tween(screenBlack, { alpha: 0.75 }, 1, { ease: FlxEase.cubeIn });
             moneyHUD.setDisplay(true, false, 0);
-            FlxTween.tween(camera, { zoom: 0.9 }, 1, { ease: FlxEase.cubeOut, onComplete: function()
+            FlxTween.tween(camera, { zoom: 0.9 }, 1, { ease: FlxEase.cubeOut, onComplete: function(_:FlxTween)
             {
                 Transition.openSubState(() -> substate, {
-                    assetQuery: BoxSubMenu.queryAssets,
+                    assetQuery: BoxMenu.queryAssets,
                     transition: TransitionType.Throbber,
                     onConstruct: function(_:FlxState)
                     {
@@ -643,7 +637,8 @@ class Shop extends MusicBeatState
 
         if (FlxG.keys.justPressed.THREE || (TouchUtil.pressAction(shopkeeperHitbox) && !FunkBucks.isMouseTooFast && !TouchUtil.overlaps(coolBackButton, cameraHUD)))
         {
-            if (isShopkeeperGone || Shopkeeper.caught || !shopkeeper.canInterract)
+            /*
+            if (isShopkeeperGone || !shopkeeper.canInterract)
             {
                 FlxTween.completeTweensOf(statusText);
                 FlxTween.tween(statusText, { alpha: 1 }, 2, { ease: FlxEase.cubeOut, type: 16 });
@@ -652,7 +647,8 @@ class Shop extends MusicBeatState
 
             new FlxTimer().start(0.5, function(_:FlxTimer)
             {
-                new ConverseApril();
+                //new ConverseApril();
+                //FunkBucks.startDialogue('funkbucks.dialogue.shop.april.ConverseApril');
             });
 
             disallowInputs = true;
@@ -662,13 +658,14 @@ class Shop extends MusicBeatState
             FlxTween.tween(camera, { zoom: 1.5 }, 1, { ease: FlxEase.cubeOut });
             moneyHUD.setDisplay(false, false, 0);
             coolBackButton.visible = false;
+            */
         }
 
         // Stats
 
         if (FlxG.keys.justPressed.FOUR || (TouchUtil.pressAction(iconStats) && !FunkBucks.isMouseTooFast && !TouchUtil.overlaps(coolBackButton, cameraHUD)))
         {
-            if (Shopkeeper.caught || (extendBounds && cameraFollowPoint.x >= 10000))
+            if (extendBounds && cameraFollowPoint.x >= 10000)
             {
                 FlxTween.completeTweensOf(statusText);
                 FlxTween.tween(statusText, { alpha: 1 }, 2, { ease: FlxEase.cubeOut, type: 16 });
@@ -701,7 +698,7 @@ class Shop extends MusicBeatState
 
         Transition.switchState(() -> new MainMenuState(), {
             assetQuery: MainMenuState.queryAssets,
-            transition: TransitionType.BlackScreen(FadeType.Fade("North"), FadeType.Fade("South")),
+            transition: TransitionType.BlackScreen(FadeType.Fade(North), FadeType.Fade(South)),
         });
     }
 
@@ -760,7 +757,7 @@ class Shop extends MusicBeatState
                     final deltaX = touch.deltaViewX;
                     if (Math.abs(deltaX) > 2)
                     {
-                        var dpiScale = FlxG.stage.window.display.dpi / 160;
+                        var dpiScale = FlxG.game.stage.window.display.dpi / 160;
                         dpiScale = FlxMath.bound(dpiScale, 0.5, 1);
                         var moveLength = (deltaX * moveSpeed * 1.5) / 60 / dpiScale;
                         cameraFollowPoint.x -= moveLength;
@@ -769,7 +766,7 @@ class Shop extends MusicBeatState
                     final deltaY = touch.deltaViewY;
                     if (Math.abs(deltaY) > 2)
                     {
-                        var dpiScale = FlxG.stage.window.display.dpi / 160;
+                        var dpiScale = FlxG.game.stage.window.display.dpi / 160;
                         dpiScale = FlxMath.bound(dpiScale, 0.5, 1);
                         var moveLength = (deltaY * moveSpeed * 1.5) / 60 / dpiScale;
                         cameraFollowPoint.y -= moveLength;
@@ -784,7 +781,7 @@ class Shop extends MusicBeatState
             final deltaX = FlxG.mouse.deltaViewX;
             if (Math.abs(deltaX) > 2)
             {
-                var dpiScale = FlxG.stage.window.display.dpi / 160;
+                var dpiScale = FlxG.game.stage.window.display.dpi / 160;
                 dpiScale = FlxMath.bound(dpiScale, 0.5, 1);
                 var moveLength = (deltaX * moveSpeed) / 60 / dpiScale;
                 cameraFollowPoint.x -= moveLength;
@@ -793,7 +790,7 @@ class Shop extends MusicBeatState
             final deltaY = FlxG.mouse.deltaViewY;
             if (Math.abs(deltaY) > 2)
             {
-                var dpiScale = FlxG.stage.window.display.dpi / 160;
+                var dpiScale = FlxG.game.stage.window.display.dpi / 160;
                 dpiScale = FlxMath.bound(dpiScale, 0.5, 1);
                 var moveLength = (deltaY * moveSpeed) / 60 / dpiScale;
                 cameraFollowPoint.y -= moveLength;
@@ -852,10 +849,10 @@ class Shop extends MusicBeatState
         if (nextPin != null)
         {
             trace('Unlocking next pin in queue: $nextPin');
-            var substate = new PinUnlockState(nextPin);
-            substate.cameras = [cameraSubState];
+            var unlockState:PinUnlockState = new PinUnlockState(nextPin);
+            unlockState.cameras = [cameraSubState];
             Transition.openSubState(() -> unlockState, {
-                assetQuery: PinUnlockState.queryAssets.bind(_, randomPin),
+                assetQuery: PinUnlockState.queryAssets.bind(_, nextPin),
                 transition: TransitionType.None,
                 shouldPurgeCache: false
             });
@@ -881,7 +878,7 @@ class Shop extends MusicBeatState
         super.onFocus();
     }
 
-    override function onSubStateOpen():Void
+    function onSubStateOpen():Void
     {
         cameraSubState.scroll.set(0, 0);
         cameraSubState.follow(null);
@@ -889,7 +886,7 @@ class Shop extends MusicBeatState
         disallowInputs = true;
     }
 
-    override function onSubStateClose():Void
+    function onSubStateClose():Void
     {
         new FlxTimer().start(0.1, function(_:FlxTimer)
         {

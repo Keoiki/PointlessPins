@@ -1,10 +1,14 @@
 package funkbucks.objects;
 
 import EReg;
+import flixel.FlxG;
 import flixel.addons.display.FlxRuntimeShader;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
+import funkbucks.FBIcon;
+import funkbucks.FBSave;
 import funkbucks.FBUtil;
+import funkin.Preferences;
 import funkin.api.newgrounds.NewgroundsClient;
 import funkin.assets.Assets;
 import funkin.assets.Paths;
@@ -12,6 +16,7 @@ import funkin.graphics.FunkinSprite;
 import openfl.filters.BitmapFilter;
 import openfl.filters.DropShadowFilter;
 
+@:hscriptExtendable
 class PinSprite extends FunkinSprite
 {
     public var position:Array<Int> = [0, 0];
@@ -58,7 +63,7 @@ class PinSprite extends FunkinSprite
         {
             switch (e.matched(1).toLowerCase())
             {
-                case 'april_purchase': return FunkBucks.getEvent('aprilExchangeStarted') == 1 ? 'Can be purchased from <c=EA8645>April</c>.' : '???';
+                case 'april_purchase': return FBSave.getEvent('aprilExchangeStarted') == 1 ? 'Can be purchased from <c=EA8645>April</c>.' : '???';
                 default: return '<color=FF0000>!Unknown Locked Tag!</color>';
             }
         });
@@ -131,13 +136,13 @@ class PinSprite extends FunkinSprite
          * Now in 0.9 it doesn't even work because state checks like the one below don't work :D
          */
 
-        return;
+        //return;
         
-        if (FlxG.state.subState == 'PolymodScriptClass<funkbucks.PinBoard>')
-        {
-            filters = dropshadowFilter;
-            updateHitbox();
-        }
+        //if (FlxG.state.subState == 'PolymodScriptClass<funkbucks.PinBoard>')
+        //{
+            //filters = dropshadowFilter;
+            //updateHitbox();
+        //}
     }
 
     /**
@@ -165,38 +170,38 @@ class PinSprite extends FunkinSprite
                     description = 'are you ${FBUtil.getCensor(7)} kidding me';
                 }
             }
-            case 'hundrec':
-            {
-                if (FlxG.random.bool(1))
-                {
-                    description = 'Behind you.';
-                }
-                else if (NewgroundsClient.user != null)
-                {
-                    if (NewgroundsClient.user.supporter)
-                    {
-                        description = '"Hey <c=F27E2A>${NewgroundsClient.user.name}</c> ${FBIcon.NGSupporter},\nThis is Hundrec, Production Manager for The Funkin\' Crew."';
-                    }
-                    else
-                    {
-                        description = '"Hey ${NewgroundsClient.user.name},\nThis is Hundrec, Production Manager for The Funkin\' Crew."';
-                    }
-                }
-            }
-            case 'newgrounds':
-            {
-                if (NewgroundsClient.user != null)
-                {
-                    if (NewgroundsClient.user.supporter)
-                    {
-                        description = 'Going strong since 1995!\nThanks for being a supporter, <c=F27E2A>${NewgroundsClient.user.name}</c> ${FBIcon.NGSupporter}';
-                    }
-                    else
-                    {
-                        description = 'Going strong since 1995!';
-                    }
-                }
-            }
+            //case 'hundrec':
+            //{
+                //if (FlxG.random.bool(1))
+                //{
+                    //description = 'Behind you.';
+                //}
+                //else if (NewgroundsClient.user != null)
+                //{
+                    //if (NewgroundsClient.user.supporter)
+                    //{
+                        //description = '"Hey <c=F27E2A>${NewgroundsClient.user.name}</c> ${FBIcon.NGSupporter},\nThis is Hundrec, Production Manager for The Funkin\' Crew."';
+                    //}
+                    //else
+                    //{
+                        //description = '"Hey ${NewgroundsClient.user.name},\nThis is Hundrec, Production Manager for The Funkin\' Crew."';
+                    //}
+                //}
+            //}
+            //case 'newgrounds':
+            //{
+                //if (NewgroundsClient.user != null)
+                //{
+                    //if (NewgroundsClient.user.supporter)
+                    //{
+                        //description = 'Going strong since 1995!\nThanks for being a supporter, <c=F27E2A>${NewgroundsClient.user.name}</c> ${FBIcon.NGSupporter}';
+                    //}
+                    //else
+                    //{
+                        //description = 'Going strong since 1995!';
+                    //}
+                //}
+            //}
             case 'smoothjazz-mdk': 
             {
                 if (FlxG.random.bool(5))

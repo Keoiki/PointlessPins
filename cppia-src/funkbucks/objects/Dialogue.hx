@@ -2,14 +2,18 @@ package funkbucks.objects;
 
 import balphabet.BAText;
 import balphabet.BATextTyped;
+import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.math.FlxMath;
 import flixel.util.FlxSignal;
-import flixel.util._FlxSignal.FlxSignal1;
-import flixel.util._FlxSignal.FlxSignal2;
+import flixel.util.FlxSignal.FlxTypedSignal;
+import flixel.util.FlxTimer;
+import funkbucks.FBSave;
 import funkbucks.FunkBucks;
 import funkbucks.shaders.ImposePatternShader;
 import funkin.PlayerSettings;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup;
 import funkin.util.SerializerUtil;
@@ -31,6 +35,7 @@ typedef FBDialogueLine =
     ?canSkip:Bool, // Whether the line can be skipped. (optional, default: true)
     ?cantSkipOnRepeat:Bool, // Whether the line can be skipped on repeat, in case you NEED to make a line unskipable. (optional, default: false)
     ?instantComplete:Bool, // Whether to instantly complete the line. Ignored if the line is delayed. (optional, default: false)
+    ?continueWait:Float, // How long to wait until the dialogue can be continue. Used only if instantComplete is true. (optional, default: 0.0)
     ?delayLine:Bool, // Whether to delay the line. The line will not start until it's manually triggered. (optional, default: false)
     ?hideDuringDelay:Bool, // If delayed, should the dialogue UI be hidden? (optional, default: false)
     ?boxData:FBDialogueTextbox, // Data for the dialogue box. (optional)
@@ -57,7 +62,7 @@ typedef FBDialogueResponses =
     options:Array<Array<String>> // The options to be displayed. In pairs of [TEXT, ID].
 }
 
-class Dialogue extends FunkinGroup
+class Dialogue extends FunkinGroup<FlxSprite>
 {
     public var currentDialogue:FBDialogueFile;
     public var dialogueLine:FBDialogueLine;
@@ -74,19 +79,19 @@ class Dialogue extends FunkinGroup
     public var speakerName:BAText;
     var advanceIcon:FunkinSprite;
     
-    public var onNextLine:FlxSignal2 = new FlxSignal2();
-    public var onSkipLine:FlxSignal1 = new FlxSignal1();
-    public var onTextEvent:FlxSignal1 = new FlxSignal1();
-    public var onCompleteLine:FlxSignal1 = new FlxSignal1();
+    public var onNextLine:FlxTypedSignal<Int->String->Void> = new FlxTypedSignal<Int->String->Void>();
+    public var onSkipLine:FlxTypedSignal<Int->Void> = new FlxTypedSignal<Int->Void>();
+    public var onTextEvent:FlxTypedSignal<String->Void> = new FlxTypedSignal<String->Void>();
+    public var onCompleteLine:FlxTypedSignal<Int->Void> = new FlxTypedSignal<Int->Void>();
     public var onCompleteDialogue:FlxSignal = new FlxSignal();
-    public var onDialogueResponse:FlxSignal1 = new FlxSignal1();
+    public var onDialogueResponse:FlxTypedSignal<String->Void> = new FlxTypedSignal<String->Void>();
 
     var arrowLeft:FunkinSprite;
-    var arrowLeftHitbox:FlxObject;
+    var arrowLeftHitbox:FlxSprite;
     var arrowRight:FunkinSprite;
-    var arrowRightHitbox:FlxObject;
+    var arrowRightHitbox:FlxSprite;
     public var responseText:BAText;
-    var responseHitbox:FlxObject;
+    var responseHitbox:FlxSprite;
     var responseDots:Array<FunkinSprite> = [];
 
     public function new(_dialogueID:String, ?dialogueObject:FBDialogueFile):Void
@@ -274,7 +279,7 @@ class Dialogue extends FunkinGroup
             }
         }
 
-        patternShader.update(elapsed);
+        //patternShader.update(elapsed);
     }
 
     public function doNextLine():Void
@@ -308,6 +313,7 @@ class Dialogue extends FunkinGroup
         dialogueLine.letterStep ??= 1;
         dialogueLine.canSkip ??= true;
         dialogueLine.instantComplete ??= false;
+        dialogueLine.continueWait ??= 0.0;
         dialogueLine.delayLine ??= false;
         dialogueLine.hideDuringDelay ??= false;
         dialogueLine.xPos ??= "center";
@@ -371,6 +377,11 @@ class Dialogue extends FunkinGroup
             if (dialogueLine.instantComplete)
             {
                 dialogueText.finishText();
+                if (dialogueLine.continueWait > 0.0)
+                {
+                    canSkip = false;
+                    new FlxTimer().start(dialogueLine.continueWait, _ -> { canSkip = true; });
+                }
             }
         }
         else
@@ -388,7 +399,7 @@ class Dialogue extends FunkinGroup
      */
     function checkForSkippingDialogue():Bool
     {
-        if (FunkBucks.hasSeenDialogue(dialogueID))
+        if (FBSave.hasSeenDialogue(dialogueID))
         {
             if (dialogueLine.cantSkipOnRepeat ?? false) return false;
             return (currentDialogue.canSkipOnRepeat ?? false) || dialogueLine.canSkip;
@@ -415,7 +426,7 @@ class Dialogue extends FunkinGroup
     public function endDialogue():Void
     {
         FunkBucks.dialogueActive = false;
-        FunkBucks.addSeenDialogue(dialogueID);
+        FBSave.addSeenDialogue(dialogueID);
         onCompleteDialogue.dispatch();
         isResponding = false;
         hasEnded = true;
@@ -431,7 +442,7 @@ class Dialogue extends FunkinGroup
         else
         {
             var filePath:String = 'data/funkbucks/dialogue/$id.json';
-            currentDialogue = SerializerUtil.fromJSON(Assets.getText(filePath));
+            currentDialogue = SerializerUtil.fromJSON(Assets.getText(Paths.json(filePath)));
         }
         dialogueIndex = -1;
         responseIndex = 0;
@@ -471,7 +482,7 @@ class Dialogue extends FunkinGroup
     public function changeResponse(change:Int = 0)
     {
         responseIndex += change;
-        responseIndex = FlxMath.bound(responseIndex, 0, currentDialogue.response.options.length - 1);
+        responseIndex = Std.int(FlxMath.bound(responseIndex, 0, currentDialogue.response.options.length - 1));
 
         for (i in 0...responseDots.length)
         {
@@ -525,8 +536,8 @@ class Dialogue extends FunkinGroup
             advanceIcon.localX = dialogueBox.localX + dialogueBox.width - 120;
             advanceIcon.localY = dialogueBox.localY + dialogueBox.height - 40;
 
-            responseText?.localX = dialogueBoxBG.width / 2;
-            responseText?.localY = dialogueBox.localY + dialogueBox.height / 2 - (responseText?.lineHeight / 2 * responseText?.localScale.y) - (responseText?.rows * 16);
+            if (responseText != null) responseText.localX = dialogueBoxBG.width / 2;
+            if (responseText != null) responseText.localY = dialogueBox.localY + dialogueBox.height / 2 - (responseText?.lineHeight / 2 * responseText?.localScale.y) - (responseText?.rows * 16);
 
             for (i in 0...responseDots.length)
             {
@@ -550,7 +561,7 @@ class Dialogue extends FunkinGroup
         {
             dialogueText.baseColor = data.textColor;
             speakerName.baseColor = data.textColor;
-            responseText?.baseColor = data.textColor;
+            if (responseText != null) responseText.baseColor = data.textColor;
 
             advanceIcon.color = Std.parseInt('0xFF${data.textColor}');
 
@@ -559,8 +570,8 @@ class Dialogue extends FunkinGroup
         
         if (data.pattern != null)
         {
-            patternShader.setBlend(data.patternBlend);
-            patternShader.setValues([dialogueBox.width, dialogueBox.height], Assets.getBitmapData(Paths.image('${basePath}pattern-${data.pattern}')),
+            patternShader.setBlend(Std.int(data.patternBlend ?? 0));
+            patternShader.setValues([Std.int(dialogueBox.width), Std.int(dialogueBox.height)], Assets.getBitmapData(Paths.image('${basePath}pattern-${data.pattern}')),
                 Std.parseInt('0xFF${data.patternColor}'), data.patternAngle, data.patternDirection, data.patternSpeed);
             dialogueBox.shader = patternShader;
         }

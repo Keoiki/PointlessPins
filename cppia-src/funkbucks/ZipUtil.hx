@@ -1,11 +1,14 @@
 package funkbucks;
 
-import funkin.util.FileUtil;
-import funkin.util.FileWriteMode;
+import funkin.util.FileUtil.FileUtilSandboxed as FileUtil;
+import funkin.util.FileUtil.FileWriteMode;
+import haxe.zip.Entry;
+import lime.utils.Bytes;
 using StringTools;
 
 /**
  * i'm tired of zipping this mod manually
+ * this could be a .ps1 script but they're scary looking
  */
 class ZipUtil
 {
@@ -15,8 +18,13 @@ class ZipUtil
         '.gitignore',
         'astc-data.json',
         'planned-changelog.md',
-        'scripts/ZipUtil.hx',
-        'data/funkbucks/awards.json'
+        'data/funkbucks/awards.json',
+        'build.ps1',
+        'scripts/import.hx',
+        'scripts/PinStickerPack.hx',
+        'funkbucks_classes.info',
+        'ui/quick-panel/buttons/funkbucks-export.hx',
+        'ui/quick-panel/buttons/funkbucks-export.json'
     ];
 
     final EXCLUDED_FOLDERS:Array<String> =
@@ -31,7 +39,11 @@ class ZipUtil
         'shared/',
         'export/',
         'scripts/awards/',
-        'scripts/characters/'
+        'scripts/characters/',
+        'scripts/dialog/',
+        'scripts/objects/',
+        'scripts/shaders/',
+        'cppia-src/'
     ];
 
     final EXCLUDED_FILE_EXT:Array<String> =

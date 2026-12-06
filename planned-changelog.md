@@ -5,6 +5,8 @@ This section is subject to change.
 
 ### Additions
 
+- "Added" Ophelia back.
+    - Though, she may not always appear in the Shop.
 - Add the building map.
     - (Not scale accurate)
     - This map allows access to other floors of the building, as long as you're actually permitted to go to them.
@@ -15,7 +17,11 @@ This section is subject to change.
     - FunkBucks, Melody Stones, and Boxes obtained as rewards don't count towards their respective Awards.
     - Other mods are able to add their own Award categories with their own requirements.
         - They're also able to choose to give no rewards, in the event they should be cosmetic only.
-    - Just think of them as achievements but named differently, not to be confused with "Medals" which is what base game (and Newgrounds as a whole) use.
+    - Not to be confused with "Medals" which is what base game (and Newgrounds as a whole) use.
+
+### Changed
+
+- Permanently moved April to the Regal Room.
 
 
 

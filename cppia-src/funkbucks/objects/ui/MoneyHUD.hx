@@ -1,14 +1,18 @@
 package funkbucks.objects.ui;
 
 import balphabet.BAText;
+import flixel.FlxG;
+import flixel.FlxSprite;
 import flixel.addons.display.FlxSliceSprite;
 import flixel.math.FlxRect;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
 import funkin.audio.FunkinSound;
 import funkin.group.FunkinGroup;
 
-class MoneyHUD extends FunkinGroup
+class MoneyHUD extends FunkinGroup<FlxSprite>
 {
     public var buckText:BAText;
     public var jewelText:BAText;
@@ -16,7 +20,7 @@ class MoneyHUD extends FunkinGroup
 
     public var currentDisplayBucks:Bool = false;
     public var currentDisplayJewels:Bool = false;
-    public var currentBGAlpha:Float = DEFAULT_BACKGROUND_ALPHA;
+    public var currentBGAlpha:Float = 0.75;
 
     var buckDiffText:BAText;
     var jewelDiffText:BAText;
@@ -27,7 +31,7 @@ class MoneyHUD extends FunkinGroup
     {
         super(x, y);
 
-        background = new FlxSliceSprite(Assets.getBitmapData("ui/funkbucks/dialogue/speaker-round.png"), FlxRect.get(32, 0, 238, 60), 500, 64);
+        background = new FlxSliceSprite(Assets.getBitmapData(Paths.image('ui/funkbucks/dialogue/speaker-round')), FlxRect.get(32, 0, 238, 60), 500, 64);
         background.localX = -background.width;
         background.localY = -14;
         background.scrollFactor.set(0, 0);
@@ -37,13 +41,13 @@ class MoneyHUD extends FunkinGroup
         background.localAlpha = 0.75;
         this.add(background);
 
-        buckText = new BAText(0, 0, '<b>${FunkBucks.getFunkCoins()}</b> ${FBIcon.Buck}');
+        buckText = new BAText(0, 0, '<b>${FBSave.getFunkBucks()}</b> ${FBIcon.Buck}');
         buckText.alignment = "right";
         buckText.localScale.set(0.65, 0.65);
         buckText.setScrollFactor(0, 0);
         this.add(buckText);
         
-        jewelText = new BAText(0, 0, '<b><c=82E9FF>${FunkBucks.getBlueJewels()}</c></b> ${FBIcon.Jewel}');
+        jewelText = new BAText(0, 0, '<b><c=82E9FF>${FBSave.getMelodyStones()}</c></b> ${FBIcon.Jewel}');
         jewelText.alignment = "right";
         jewelText.localScale.set(0.65, 0.65);
         jewelText.setScrollFactor(0, 0);
@@ -142,7 +146,7 @@ class MoneyHUD extends FunkinGroup
                 {
                     FlxTween.tween(jewelText, { localX: 0 }, 1, { ease: FlxEase.cubeOut });
                 }
-                FlxTween.tween(jewelText, { localAlpha: 0 }, 1, { ease: FlxEase.cubeOut, onComplete: () ->
+                FlxTween.tween(jewelText, { localAlpha: 0 }, 1, { ease: FlxEase.cubeOut, onComplete: (_:FlxTween) ->
                 {
                     jewelText.localX = 0;
                 }});
@@ -176,10 +180,10 @@ class MoneyHUD extends FunkinGroup
         {
             final desiredWidth:Float = (showBucks ? buckText.width * (init ? buckText.localScale.x : 1) + 30 : 0) + (showJewels ? jewelText.width * (init ? jewelText.localScale.x : 1) + 30 : 0);
             FlxTween.completeTweensOf(background);
-            FlxTween.tween(background, { width: desiredWidth }, 0.95, { ease: FlxEase.cubeOut, onUpdate: () ->
+            FlxTween.tween(background, { width: desiredWidth }, 0.95, { ease: FlxEase.cubeOut, onUpdate: (_:FlxTween) ->
             {
                 background.localX = -background.width + 15;
-            }, onComplete: () ->
+            }, onComplete: (_:FlxTween) ->
             {
                 background.localX = -background.width + 15;
             }});
@@ -190,7 +194,7 @@ class MoneyHUD extends FunkinGroup
 
     public function showBuckChange(diff:Float):Void
     {
-        buckText.text = '<b>${FunkBucks.getFunkCoins()}</b> ${FBIcon.Buck}';
+        buckText.text = '<b>${FBSave.getFunkBucks()}</b> ${FBIcon.Buck}';
 
         if (!currentDisplayBucks) return;
 
@@ -225,14 +229,14 @@ class MoneyHUD extends FunkinGroup
         FlxTween.tween(buckDiffText, { localY: 60 }, 4, { ease: FlxEase.circOut });
         FlxTween.tween(buckDiffText, { localAlpha: 1 }, 0.2, { ease: FlxEase.cubeOut });
         FlxTween.tween(buckDiffText, { localAlpha: 0 }, 1, { startDelay: 3, ease: FlxEase.cubeOut });
-        if (sound != "") FunkinSound.playOnce(Paths.sound('ui/freeplay/sounds/$sound'));
+        if (sound != "") FunkinSound.playOnce('ui/freeplay/sounds/$sound');
 
         setDisplay(null, null, currentBGAlpha);
     }
 
     public function showJewelChange(diff:Float):Void
     {
-        jewelText.text = '<b><c=82E9FF>${FunkBucks.getBlueJewels()}</c></b> ${FBIcon.Jewel}';
+        jewelText.text = '<b><c=82E9FF>${FBSave.getMelodyStones()}</c></b> ${FBIcon.Jewel}';
 
         if (!currentDisplayJewels) return;
 
@@ -266,7 +270,7 @@ class MoneyHUD extends FunkinGroup
         FlxTween.tween(jewelDiffText, { localY: 60 }, 4, { ease: FlxEase.circOut });
         FlxTween.tween(jewelDiffText, { localAlpha: 1 }, 0.2, { ease: FlxEase.cubeOut });
         FlxTween.tween(jewelDiffText, { localAlpha: 0 }, 1, { startDelay: 3, ease: FlxEase.cubeOut });
-        if (sound != "") FunkinSound.playOnce(Paths.sound('ui/funkbucks/sounds/$sound'));
+        if (sound != "") FunkinSound.playOnce('ui/funkbucks/sounds/$sound');
 
         setDisplay(null, null, currentBGAlpha);
     }
@@ -296,7 +300,7 @@ class MoneyHUD extends FunkinGroup
             });
         }
         
-        FunkinSound.playOnce(Paths.sound('ui/character-select/sounds/locked'), 0.5);
+        FunkinSound.playOnce('ui/character-select/sounds/locked', 0.5);
     }
 
     /**

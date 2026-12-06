@@ -1,18 +1,18 @@
-package funkbucks;
+package funkbucks.objects;
 
 import animate.internal.elements.FlxSpriteElement;
+import flixel.FlxG;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import funkin.graphics.FunkinSprite;
-import funkbucks.Shop;
+import funkbucks.states.Shop;
 import haxe.ds.StringMap;
 using StringTools;
 
 class Shopkeeper extends FunkinSprite
 {
     static var annoyance:Int = 0;
-    static var caught:Bool = false;
-    var name:String;
+    public var name:String;
     var talkAnim:String = "";
     var shop:Shop;
 
@@ -22,7 +22,7 @@ class Shopkeeper extends FunkinSprite
     var mouthAnimName:String = "";
     var mouthTalkName:String = "open";
 
-    var canInterract:Bool = true;
+    public var canInterract:Bool = true;
 
     var canBlink:Bool = true;
     var isBlinking:Bool = false;
@@ -45,10 +45,10 @@ class Shopkeeper extends FunkinSprite
     override public function new(x:Float, y:Float, ?name:String):Void
     {
         // This doesn't work, awesome.
-        if (FlxG.state != funkbucks.Shop)
-        {
+        //if (FlxG.state != Shop)
+        //{
             //throw 'Shopkeeper cannot exist outside of the Shop!';
-        }
+        //}
 
         if (name == "ophelia")
         {
@@ -67,7 +67,6 @@ class Shopkeeper extends FunkinSprite
         {
             // tiny offsets because she's evil, not as evil as Nene of course
             x -= 10;
-            Shopkeeper.caught = false;
             Shopkeeper.annoyance = 0;
 
             setupSwapableFace();
@@ -182,12 +181,6 @@ class Shopkeeper extends FunkinSprite
      **/
     function playAnimation(name:String, looped:Bool = false, forced:Bool = false):Void
     {
-        if (Shopkeeper.caught)
-        {
-            animation.play("OutCold", true);
-            return;
-        }
-
         animation.play(name + suffix, forced);
         animation.curAnim.looped = looped;
     }
@@ -218,7 +211,7 @@ class Shopkeeper extends FunkinSprite
 
         if (eyeName != null)
         {
-            if (APRIL_EYES.contains(eyeName))
+            if (APRIL_EYES.exists(eyeName))
             {
                 eyes.animation.curAnim.curFrame = APRIL_EYES.get(eyeName);
                 eyeAnimName = eyeName;
@@ -231,7 +224,7 @@ class Shopkeeper extends FunkinSprite
 
         if (mouthName != null)
         {
-            if (APRIL_MOUTHS.contains(mouthName))
+            if (APRIL_MOUTHS.exists(mouthName))
             {
                 mouth.animation.curAnim.curFrame = APRIL_MOUTHS.get(mouthName);
                 mouthAnimName = mouthName;

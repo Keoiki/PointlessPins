@@ -1,15 +1,17 @@
 package funkbucks.objects.ui;
 
+import flixel.FlxState;
+import flixel.util.FlxSort;
 import funkbucks.FunkBucks;
+import funkbucks.states.PinBoard;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup;
 import funkin.util.ReflectUtil;
 import funkin.util.TouchUtil;
-import flixel.util.FlxSort;
 import openfl.filters.BitmapFilter;
 import openfl.filters.DropShadowFilter;
 
-class PinRarityIconGroup extends FunkinGroup
+class PinRarityIconGroup extends FunkinGroup<FunkinSprite>
 {
     final SELECTED_FILTER:Array<BitmapFilter> =
     [
@@ -18,9 +20,9 @@ class PinRarityIconGroup extends FunkinGroup
 
     final ICON_X_DIFF:Float = 100;
 
-    var currentRarity(default, set):String = "Common";
+    public var currentRarity(default, set):String = "Common";
 
-    function set_currentRarity(value:String):String
+    public function set_currentRarity(value:String):String
     {
         currentRarity = value;
         for (i in 0...rarityObjects.length)
@@ -44,36 +46,27 @@ class PinRarityIconGroup extends FunkinGroup
     var rarityOrder:Array<String> = [];
     var rarityObjects:Array<FunkinSprite> = [];
 
-    public var parentState:FlxState;
+    public var parentState:PinBoard;
     public var noControl:Bool = false;
 
     public function new(x:Float, y:Float)
     {
         super(x, y);
 
-        var pinJSON = FunkBucks.pinData;
-        var PIN_RARITIES = ReflectUtil.getAnonymousFieldsOf(pinJSON);
-
-        PIN_RARITIES = PIN_RARITIES.filter(function(rarity)
+        var validRarities:Array<PinRarity> = FunkBucks.pinData.filter(function(rarity:PinRarity)
         {
-            return ReflectUtil.getAnonymousField(pinJSON, rarity).pins.length > 0;
+            return rarity.pins.length > 0;
         });
 
-        var rarityByOrder = function(a, b)
-        {
-            return FlxSort.byValues(-1, ReflectUtil.getAnonymousField(pinJSON, a).order, ReflectUtil.getAnonymousField(pinJSON, b).order);
-        }
-        PIN_RARITIES.sort(rarityByOrder);
-
-        final rarityCount:Int = PIN_RARITIES.length;
+        final rarityCount:Int = validRarities.length;
         for (i in 0...rarityCount)
         {
-            var rarityIcon:FunkinSprite = new FunkinSprite(0, 0).loadTexture('ui/funkbucks/pin-board/rarities/${PIN_RARITIES[i]}');
+            var rarityIcon:FunkinSprite = new FunkinSprite(0, 0).loadTexture('ui/funkbucks/pin-board/rarities/${validRarities[i].name}');
             if (rarityIcon.frames == null) rarityIcon.loadTexture('ui/funkbucks/pin-board/rarities/Common');
             rarityIcon.localX = ICON_X_DIFF * i - ICON_X_DIFF / 2 * rarityCount + 10;
             rarityIcon.localY = -rarityIcon.height;
             this.add(rarityIcon);
-            rarityOrder.push(PIN_RARITIES[i]);
+            rarityOrder.push(validRarities[i].name);
             rarityObjects.push(rarityIcon);
         }
     }
@@ -82,11 +75,11 @@ class PinRarityIconGroup extends FunkinGroup
     {
         super.update(elapsed);
 
-        if (noControl) return;
+        if (noControl || parentState == null) return;
 
         for (i in 0...rarityObjects.length)
         {
-            if (TouchUtil.pressAction(rarityObjects[i], super.camera))
+            if (TouchUtil.pressAction(rarityObjects[i], camera))
             {
                 parentState.quickSwitchRarity(i - rarityOrder.indexOf(currentRarity));
             }

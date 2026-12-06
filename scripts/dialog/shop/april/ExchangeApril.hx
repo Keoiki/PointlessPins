@@ -1,8 +1,8 @@
 package funkbucks.dialog.shop.april;
 
 import funkbucks.FunkBucks;
-import funkbucks.PinUnlockState;
-import funkbucks.Shop;
+import funkbucks.states.PinUnlockState;
+import funkbucks.states.Shop;
 import funkbucks.dialog.DialogBase;
 import funkin.audio.FunkinSound;
 

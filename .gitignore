@@ -6,5 +6,6 @@ shaders/unused/
 scripts/shaders/unused/
 shared/images/
 export/
+*.cppia
 # Mario Sunshine timed event song my beloved
 music/timedEvent.ogg

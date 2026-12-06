@@ -1,16 +1,21 @@
-package funkbucks;
+package funkbucks.states;
 
 import balphabet.BAText;
+import flixel.FlxG;
 import flixel.effects.particles.FlxEmitter;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
+import funkbucks.FunkBucks;
 import funkbucks.objects.PinSprite;
+import funkin.assets.Assets.AssetType;
+import funkin.assets.Paths;
 import funkin.audio.FunkinSound;
 import funkin.graphics.FunkinSprite;
 import funkin.ui.MusicBeatSubState;
-import funkin.util.ReflectUtil;
 import funkin.util.TouchUtil;
+import openfl.display.BlendMode;
+using funkin.util.tools.ArrayTools;
 
 class PinUnlockState extends MusicBeatSubState
 {
@@ -43,6 +48,7 @@ class PinUnlockState extends MusicBeatSubState
             {
                 result.push(Paths.sound('gameplay/playable-characters/bf/results/sounds/results-perfect/tickle-fight'));
             }
+            default:
         }
 
         return result;
@@ -67,7 +73,7 @@ class PinUnlockState extends MusicBeatSubState
             close();
         }
 
-        var rarityColor:String = ReflectUtil.getAnonymousField(FunkBucks.pinData, pinData.rarity).color;
+        var rarityColor:String = FunkBucks.pinData.filter(rarity -> rarity.name == this.pinData.rarity)[0].color;
 
         glow1spin = FlxG.random.bool(50) ? FlxG.random.float(-2, -0.2) : FlxG.random.float(0.2, 2);
         glow2spin = FlxG.random.float(0.2, 2) * (glow1spin < 0 ? 1 : -1);
@@ -81,7 +87,7 @@ class PinUnlockState extends MusicBeatSubState
         glow1.y -= glow1.height / 2;
         glow1.alpha = 0;
         glow1.color = Std.parseInt('0xFF$rarityColor');
-        glow1.blend = 0;
+        glow1.blend = BlendMode.ADD;
         add(glow1);
 
         glow2 = new FunkinSprite(FlxG.width / 2, 400).loadTexture("ui/funkbucks/pin-unlock/glow-small");
@@ -89,7 +95,7 @@ class PinUnlockState extends MusicBeatSubState
         glow2.y -= glow2.height / 2;
         glow2.alpha = 0;
         glow2.color = Std.parseInt('0xFF$rarityColor');
-        glow2.blend = 0;
+        glow2.blend = BlendMode.ADD;
         add(glow2);
 
         var pin:PinSprite = new PinSprite(FlxG.width / 2, 400);
@@ -99,10 +105,10 @@ class PinUnlockState extends MusicBeatSubState
         add(pin);
 
         var sparkleGoBoom:Bool = FlxG.random.bool(0.1);
-        var sparkData = getSparkleData(pinData.rarity);
+        var sparkData:PinSparkleData = getSparkleData(pinData.rarity);
         sparkles = new FlxEmitter(FlxG.width / 2 - 50, 200);
         sparkles.setSize(100, 100);
-        sparkles.loadParticles(Paths.image("ui/funkbucks/pin-unlock/sparkle"), sparkleGoBoom ? 5000 : sparkData.amount, 0);
+        sparkles.loadParticles('ui/funkbucks/pin-unlock/sparkle.png', sparkleGoBoom ? 5000 : sparkData.amount, 0);
         sparkles.acceleration.set(0, 50, 0, 150, 0, 400, 0, 600);
         sparkles.scale.set(0.3, null, 1.2, null, 0.1, null, 0.7, null);
         sparkles.keepScaleRatio = true;
@@ -112,12 +118,12 @@ class PinUnlockState extends MusicBeatSubState
         sparkles.angle.set(-180, 180, -180, 180);
         sparkles.ignoreAngularVelocity = true;
         sparkles.lifespan.set(0.5, 2.5);
-        sparkles.blend = 0;
+        sparkles.blend = BlendMode.ADD;
         add(sparkles);
         sparkles.start();
 
         var unlockMsgText:String = "";
-        if (FunkBucks.debug_pins != null || debug || FunkBucks.setPin(pinData.id))
+        if (FunkBucks.debug_pins != null || debug || FBSave.setPin(pinData.id))
         {
             unlockMsgText = "<b>You got a <c=00FF00>NEW</c> pin!</b>";
         }
@@ -129,7 +135,7 @@ class PinUnlockState extends MusicBeatSubState
             }
             else
             {
-                var duplicatePinCount:Int = FunkBucks.getUnlockedPins().get(pinData.id);
+                var duplicatePinCount:Int = FBSave.getUnlockedPins().get(pinData.id);
                 unlockMsgText = '<b>You got a <c=434253>duplicate ($duplicatePinCount)</c> pin!</b>';
             }
         }
@@ -153,7 +159,7 @@ class PinUnlockState extends MusicBeatSubState
         }
 
         var targetScale:Float = (pinData.scale ?? 0.5) * 2;
-        FunkinSound.playOnce(Paths.sound("tickleFight"));
+        FunkinSound.playOnce('gameplay/playable-characters/bf/results/sounds/results-perfect/tickle-fight');
         FlxTween.tween(darkOverlay, { alpha: 0.85 }, 0.5, { ease: FlxEase.cubeOut });
         FlxTween.tween(pin, { y: pin.y - 150 }, 0.8, { ease: FlxEase.quintOut });
         FlxTween.tween(glow1, { y: glow1.y - 150, alpha: 1.0 }, 0.8, { ease: FlxEase.quintOut });
@@ -181,7 +187,7 @@ class PinUnlockState extends MusicBeatSubState
         super.update(elapsed);
     }
 
-    function getSparkleData(rarity:String):Void
+    function getSparkleData(rarity:String):PinSparkleData
     {
         return switch (rarity)
         {
@@ -195,4 +201,11 @@ class PinUnlockState extends MusicBeatSubState
             default: { amount: 3, speedMin: 150, speedMax: 200 };
         }
     }
+}
+
+typedef PinSparkleData =
+{
+    amount:Int,
+    speedMin:Float,
+    speedMax:Float
 }

@@ -9,7 +9,7 @@ import funkin.util.TouchUtil;
 /**
  * Custom back button :DDD
  * The built-in one doesn't have mouse support, and my previous attempt was shoddy.
- * (Desktop) You could get accidental presses if you're swiping too quickly, that doesn't happen with this.
+ * You could get accidental presses if you're swiping too quickly, that doesn't happen with this.
  */
 class BackButton extends FunkinSprite
 {
@@ -47,7 +47,7 @@ class BackButton extends FunkinSprite
 
         if (TouchUtil.pressed)
         {
-            if (TouchUtil.overlaps(super, super.camera) && isHovering)
+            if (TouchUtil.overlaps(this, camera) && isHovering)
             {
                 isHolding = true;
                 animation.play("active");
@@ -88,7 +88,7 @@ class BackButton extends FunkinSprite
         }
         else
         {
-            FunkinSound.playOnce(Paths.sound('cancelMenu'));
+            FunkinSound.playOnce('cancelMenu');
             new FlxTimer().start(0.25, (_:FlxTimer) ->
             {
                 confirmCallback();

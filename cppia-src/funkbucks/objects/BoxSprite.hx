@@ -1,8 +1,10 @@
 package funkbucks.objects;
 
+import flixel.FlxG;
 import flixel.math.FlxMath;
-import funkbucks.FunkBucks;
+import funkbucks.FBSave;
 import funkbucks.FBUtil;
+import funkbucks.FunkBucks;
 import funkin.graphics.FunkinSprite;
 import funkin.util.ReflectUtil;
 
@@ -11,21 +13,21 @@ import funkin.util.ReflectUtil;
  */
 class BoxSprite extends FunkinSprite
 {
-    var pinData:PinData;
-    var boxData:BoxData;
+	var pinData:Array<PinRarity>;
+    var boxData:Array<BoxData>;
     var boxDataIndex:Int = 0;
 
-    var bID:String;
-    var name:String;
-    var description:String;
-    var price:Int;
-    var revealTime:Int;
-    var chances:Array<Array<Dynamic>>;
+    public var bID:String;
+    public var name:String;
+    public var description:String;
+    public var price:Int;
+    public var revealTime:Int;
+    public var chances:Array<Array<Dynamic>>;
 
-    var totalWeight:Int;
+    public var totalWeight:Int;
 
-    var angerModifier:Float = 1.0;
-    var discountModifier:Float = 1.0;
+    public var angerModifier:Float = 1.0;
+    public var discountModifier:Float = 1.0;
 
     override public function new(x:Float, y:Float)
     {
@@ -87,7 +89,7 @@ class BoxSprite extends FunkinSprite
 
     public function updatePrice():Void
     {
-        if (FunkBucks.getFreeBoxCount(bID) > 0)
+        if (FBSave.getFreeBoxCount(bID) > 0)
         {
             price = 0;
             discountModifier = 0.0;
@@ -96,11 +98,11 @@ class BoxSprite extends FunkinSprite
         {
             price = boxData[boxDataIndex].cost;
 
-            var opheliaAnger:Int = FunkBucks.getOpheliaAnger();
+            var opheliaAnger:Int = FBSave.getOpheliaAnger();
             if (opheliaAnger > 0)
             {
                 angerModifier = 1.0 + (0.2 * opheliaAnger);
-                price += price * (angerModifier - 1.0);
+                price += Math.floor(price * (angerModifier - 1.0));
             }
             else
             {
@@ -108,7 +110,7 @@ class BoxSprite extends FunkinSprite
             }
 
             var discount:Float = FunkBucks.getBoxDiscount();
-            price = FlxMath.roundDecimal(price * discount, 0);
+            price = Math.floor(price * discount);
             discountModifier = (1 - discount) * 100;
         }
     }
@@ -116,25 +118,16 @@ class BoxSprite extends FunkinSprite
     public function rollRandomRarityPin():String
     {
         var rarities:Array<String> = getRarities();
-        var odds:Array<Int> = getOdds();
+        var odds:Array<Float> = getOdds();
         var resultingRarity:String = rarities[FlxG.random.weightedPick(odds)];
-
-        var rarityPins = ReflectUtil.getAnonymousField(pinData, resultingRarity).pins;
-
-        // Remove pins intended as one-time rewards.
-        rarityPins = rarityPins.filter(function(pin):Bool
-        {
-            var special = pin.special ?? false;
-            return !special;
-        });
-
+        var rarityPins:Array<String> = FunkBucks.fetchAllPinsByRarity(resultingRarity, false);
         var randomPin = rarityPins[FlxG.random.int(0, rarityPins.length - 1)];
-        return randomPin.id;
+        return randomPin;
     }
 
     function getRarities():Array<String>
     {
-        var rarities = [];
+        var rarities:Array<String> = [];
         for (i in 0...chances.length)
         {
             rarities.push(chances[i][0]);
@@ -142,9 +135,9 @@ class BoxSprite extends FunkinSprite
         return rarities;
     }
 
-    function getOdds():Array<Int>
+    function getOdds():Array<Float>
     {
-        var odds = [];
+        var odds:Array<Float> = [];
         for (i in 0...chances.length)
         {
             odds.push(chances[i][1]);

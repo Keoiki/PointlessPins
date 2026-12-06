@@ -1,7 +1,7 @@
 package funkbucks.dialog.shop.ophelia;
 
 import funkbucks.FunkBucks;
-import funkbucks.Shop;
+import funkbucks.states.Shop;
 import funkbucks.dialog.DialogBase;
 import funkin.audio.FunkinSound;
 

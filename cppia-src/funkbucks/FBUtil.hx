@@ -1,5 +1,7 @@
 package funkbucks;
 
+import flixel.FlxG;
+
 class FBUtil
 {
 	/**

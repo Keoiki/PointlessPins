@@ -4,9 +4,9 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
 import funkbucks.FunkBucks;
-import funkbucks.PinUnlockState;
-import funkbucks.Shop;
-import funkbucks.Shopkeeper;
+import funkbucks.states.PinUnlockState;
+import funkbucks.states.Shop;
+import funkbucks.objects.Shopkeeper;
 import funkbucks.dialog.DialogBase;
 import funkbucks.dialog.shop.ophelia.OpheliaPin;
 import funkin.audio.FunkinSound;
@@ -100,7 +100,7 @@ class ConverseOphelia extends DialogBase
 
         if (FunkBucks.getEvent("exchangeUnlocked") != 1)
         {
-            if (FunkBucks.getBlueJewels() > 0 || FunkBucks.getBlueJewelsLifetime() > 0)
+            if (FBSave.getMelodyStones() > 0 || FBSave.getMelodyStonesTotal() > 0)
             {
                 options.push(['Exchange?', 'unlockExchange']);
             }
@@ -126,7 +126,7 @@ class ConverseOphelia extends DialogBase
 
         options.push(['${FBIcon.Buck} FunkBucks', 'funkbucks']);
 
-        if (FunkBucks.getBlueJewels() > 0 || FunkBucks.getBlueJewelsLifetime() > 0)
+        if (FBSave.getMelodyStones() > 0 || FBSave.getMelodyStonesTotal() > 0)
         {
             options.push(['${FBIcon.Jewel} Melody Stones', 'melodyStones']);
         }

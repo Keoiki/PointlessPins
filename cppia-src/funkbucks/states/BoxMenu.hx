@@ -1,25 +1,31 @@
-package funkbucks;
+package funkbucks.states;
 
 import balphabet.BAText;
+import flixel.FlxG;
 import flixel.FlxObject;
 import flixel.input.mouse.FlxMouseEvent;
 import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
+import funkbucks.FBIcon;
+import funkbucks.FBSave;
+import funkbucks.FunkBucks;
 import funkbucks.objects.BoxSprite;
 import funkbucks.objects.ui.BackButton;
+import funkbucks.states.Shop;
+import funkin.assets.Assets.AssetType;
 import funkin.assets.Paths;
 import funkin.audio.FunkinSound;
 import funkin.graphics.FunkinSprite;
-import funkin.mobile.ui.FunkinBackButton;
 import funkin.ui.MusicBeatSubState;
 import funkin.ui.transition.Transition;
-import funkin.ui.transition.TransitionType;
+import funkin.ui.transition.Transition.TransitionType;
 import funkin.util.ReflectUtil;
 import funkin.util.TouchUtil;
+using funkin.util.tools.ArrayTools;
 
-class BoxSubMenu extends MusicBeatSubState
+class BoxMenu extends MusicBeatSubState
 {
     // Important
     var STATE:String = "CHOOSING";
@@ -57,18 +63,23 @@ class BoxSubMenu extends MusicBeatSubState
             {
                 for (box in boxIDs)
                 {
-                    result.push(Paths.animateAtlas('ui/funkbucks/boxes/$box').image());
+                    result.appendUnique(Paths.animateAtlas('ui/funkbucks/boxes/$box').image());
                 }
-                result.push(Paths.image("ui/funkbucks/menu-arrow"));
-                result.push(Paths.image("ui/funkbucks/menu-dot"));
+                result.pushUnique(Paths.image("ui/funkbucks/menu-arrow"));
+                result.pushUnique(Paths.image("ui/funkbucks/menu-dot"));
             }
             case "JSON":
             {
                 for (box in boxIDs)
                 {
-                    result.push(Paths.animateAtlas('ui/funkbucks/boxes/$box').json());
+                    result.appendUnique(Paths.animateAtlas('ui/funkbucks/boxes/$box').json());
                 }
             }
+            case 'SOUND':
+            {
+                result.pushUnique(Paths.sound('ui/freeplay/sounds/unfavorite'));
+            }
+            default:
         }
 
         return result;
@@ -153,7 +164,7 @@ class BoxSubMenu extends MusicBeatSubState
     }
 
     var prevMouseActive:Bool = FunkBucks.isMouseActive;
-    public function update(elapsed:Float):Void
+    override public function update(elapsed:Float):Void
     {
         if (controls.BACK_P)
         {
@@ -218,7 +229,7 @@ class BoxSubMenu extends MusicBeatSubState
                 {
                     STATE = "CONFIRMING";
                     updatePurchaseLable();
-                    FunkinSound.playOnce(Paths.sound("unfav"));
+                    FunkinSound.playOnce('ui/freeplay/sounds/unfavorite');
                     FlxTween.completeTweensOf(boxPurchaseLable);
                     FlxTween.tween(boxPurchaseLable, { y: boxPurchaseLable.y - 10 }, 0.6, { ease: FlxEase.backOut, type: 16 });
                 }
@@ -275,8 +286,8 @@ class BoxSubMenu extends MusicBeatSubState
         boxName.text = '<b>${box.name}</b>';
         boxDescription.text = box.description;
 
-        var freeRolls:Int = FunkBucks.getFreeBoxCount(box.bID);
-        var boxPriceText:String = '<b>${(freeRolls > 0 ? "FREE" : box.price)} ${FBIcon.Buck}${(FunkBucks.debug_boxes ? "<c=FF0000>*</c>" : "")}</b>\n';
+        var freeRolls:Int = FBSave.getFreeBoxCount(box.bID);
+        var boxPriceText:String = '<b>${(freeRolls > 0 ? "FREE" : '${box.price}')} ${FBIcon.Buck}${(FunkBucks.debug_boxes ? "<c=FF0000>*</c>" : "")}</b>\n';
 
         if (freeRolls > 0)
         {
@@ -297,10 +308,11 @@ class BoxSubMenu extends MusicBeatSubState
         
         boxPrice.text = boxPriceText;
 
-        var boxOddsText = "";
+        var boxOddsText:String = "";
         for (i in 0...box.chances.length)
         {
-            var rarityColor:String = ReflectUtil.getAnonymousField(FunkBucks.pinData, box.chances[i][0])?.color ?? "FFFFFF";
+            
+            var rarityColor:String = FunkBucks.pinData.filter(rarity -> rarity.name == box.chances[i][0])[0].color ?? "FFFFFF";
             boxOddsText += '<c=$rarityColor>${box.chances[i][0]}</c>: ${FlxMath.roundDecimal(box.chances[i][1] / box.totalWeight * 100, 2)}%';
             if (i < box.chances.length - 1) boxOddsText += "\n";
         }
@@ -311,9 +323,9 @@ class BoxSubMenu extends MusicBeatSubState
     function checkIfPlayerIsRichEnough():Bool
     {
         if (FunkBucks.debug_boxes) return true;
-        if (FunkBucks.getFunkCoins() < box.price)
+        if (FBSave.getFunkBucks() < box.price)
         {
-            _parentState.moneyHUD.insufficientFunds(true, false);
+            Shop.instance.moneyHUD.insufficientFunds(true, false);
             return false;
         }
         return true;
@@ -325,10 +337,10 @@ class BoxSubMenu extends MusicBeatSubState
         {
             if (box.price > 0)
             {
-                FunkBucks.addFunkCoins(-box.price, false);
-                FunkBucks.addOpenedBox(box.bID);
+                FBSave.addFunkBucks(-box.price, false);
+                FBSave.addOpenedBox(box.bID);
             }
-            if (FunkBucks.getFreeBoxCount(box.bID) > 0) FunkBucks.addFreeBox(box.bID, -1);
+            if (FBSave.getFreeBoxCount(box.bID) > 0) FBSave.addFreeBox(box.bID, -1);
         }
         
         var randomPin:String = box.rollRandomRarityPin();
@@ -340,9 +352,9 @@ class BoxSubMenu extends MusicBeatSubState
         new FlxTimer().start(1, function(_:FlxTimer)
         {
             FlxTween.tween(darkOverlay, { alpha: 0.33 }, 1.1 + box.revealTime / 24, { ease: FlxEase.quadInOut });
-            FlxTween.tween(_parentState.camera, { zoom: 1.12 }, 1 + box.revealTime / 24, { ease: FlxEase.quadInOut });
+            FlxTween.tween(Shop.instance.camera, { zoom: 1.12 }, 1 + box.revealTime / 24, { ease: FlxEase.quadInOut });
             FlxTween.tween(camera, { zoom: 1.25 }, 1 + box.revealTime / 24, { ease: FlxEase.quadInOut });
-            FlxTween.tween(_parentState.moneyHUD, { alpha: 0 }, 0.5, { ease: FlxEase.quadInOut });
+            FlxTween.tween(Shop.instance.moneyHUD, { alpha: 0 }, 0.5, { ease: FlxEase.quadInOut });
         });
 
         new FlxTimer().start(2.25, function(_:FlxTimer)
@@ -350,8 +362,8 @@ class BoxSubMenu extends MusicBeatSubState
             box.animation.play("Opening");
             new FlxTimer().start(box.revealTime / 24, function(_:FlxTimer) {
                 FlxTween.tween(darkOverlay, { alpha: 0 }, 0.5, { ease: FlxEase.expoOut });
-                FlxTween.tween(_parentState.camera, { zoom: 0.9 }, 1, { ease: FlxEase.backOut });
-                FlxTween.tween(camera, { zoom: 1 }, 1, { ease: FlxEase.backOut, onComplete: () -> {
+                FlxTween.tween(Shop.instance.camera, { zoom: 0.9 }, 1, { ease: FlxEase.backOut });
+                FlxTween.tween(camera, { zoom: 1 }, 1, { ease: FlxEase.backOut, onComplete: (_:FlxTween) -> {
                     STATE = "OPENED";
                 }});
                 Transition.openSubState(() -> unlockState, {
@@ -398,6 +410,6 @@ class BoxSubMenu extends MusicBeatSubState
         {
             FlxTween.tween(menuDots[i], { alpha: boxIndex == i ? 1 : 0.2 }, 0.5, { ease: FlxEase.quartOut });
         }
-        FlxTween.tween(_parentState.moneyHUD, { alpha: 1 }, 0.5, { ease: FlxEase.quartOut });
+        FlxTween.tween(Shop.instance.moneyHUD, { alpha: 1 }, 0.5, { ease: FlxEase.quartOut });
     }
 }

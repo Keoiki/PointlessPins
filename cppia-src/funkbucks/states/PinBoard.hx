@@ -1,6 +1,7 @@
-package funkbucks;
+package funkbucks.states;
 
 import balphabet.BAText;
+import flixel.FlxG;
 import flixel.FlxObject;
 import flixel.addons.display.FlxSliceSprite;
 import flixel.math.FlxPoint;
@@ -8,22 +9,25 @@ import flixel.math.FlxRect;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxSort;
-import funkbucks.objects.KeyCap;
+import funkbucks.FBSave;
+import funkbucks.FunkBucks;
+import funkbucks.objects.Keycap;
 import funkbucks.objects.PinSprite;
 import funkbucks.objects.ui.BackButton;
 import funkbucks.objects.ui.PinRarityIconGroup;
 import funkbucks.shaders.ImposePatternShader;
 import funkin.assets.Assets;
+import funkin.assets.Assets.AssetType;
 import funkin.assets.Paths;
 import funkin.audio.FunkinSound;
 import funkin.graphics.FunkinCamera;
 import funkin.graphics.FunkinSprite;
-import funkin.mobile.ui.FunkinBackButton;
 import funkin.ui.MusicBeatSubState;
 import funkin.util.MathUtil;
 import funkin.util.ReflectUtil;
 import funkin.util.SwipeUtil;
 import funkin.util.TouchUtil;
+using funkin.util.tools.ArrayTools;
 
 class PinBoard extends MusicBeatSubState
 {   
@@ -31,21 +35,22 @@ class PinBoard extends MusicBeatSubState
 
     final PINS_PER_ROW:Int = 16;
     final PIN_X_START:Int = 140;
-    final PIN_X_RANGE:Int = 2200;
-    final PIN_X_DIFF:Float = PIN_X_RANGE / (PINS_PER_ROW - 1);
+    //final PIN_X_RANGE:Int = 2200;
+    // Cannot access this or other member field in variable initialization BUUUUUUUUUUULLLLSHIIIIIIIIIIITTT !!!!
+    final PIN_X_DIFF:Float = 2200 / (16 - 1);
     final PIN_Y_START:Int = 220;
 
-    var PINS_BY_RARITY:Array<Int> = [];
-    var PIN_RARITIES:Array<String> = [];
+    var PIN_RARITIES:Array<PinRarity> = [];
+    var PIN_RARITY_ORDER:Array<String> = [];
 
     var pinsCreated:Bool = false;
     var pinCount:Int = 0;
     var pinRows:Int = 0;
     var pinRowLengths:Array<Int> = [];
-    var raritiesByFirstRow:Array<Array<Dynamic>> = [];
-    var currentRarity(default, set):String = "Common";
+    //var raritiesByFirstRow:Array<Array<Dynamic>> = [];
+    public var currentRarity(default, set):String = "Common";
 
-    function set_currentRarity(value:String):String
+    public function set_currentRarity(value:String):String
     {
         currentRarity = value;
         rarityIcons.currentRarity = value;
@@ -54,8 +59,8 @@ class PinBoard extends MusicBeatSubState
 
     var pinMoveSound:FunkinSound;
 
-    var cursorX:Float = 0;
-    var cursorY:Float = 0;
+    var cursorX:Int = 0;
+    var cursorY:Int = 0;
     var selectedPin:PinSprite;
     var pinMidpoint:FlxPoint = null;
     var hasUpdatedPin:Bool = false;
@@ -77,7 +82,7 @@ class PinBoard extends MusicBeatSubState
     var pinUnlockCount:BAText;
     var pinSource:BAText;
 
-    var unlockedPinsData;
+    var unlockedPinsData:Map<String, Int>;
     var unlockedPins:Int = 0;
     var unlockedPinsPerRarity:Array<Int> = [];
 
@@ -91,7 +96,7 @@ class PinBoard extends MusicBeatSubState
         {
             case "IMAGE":
             {
-                final unlockedPins:Array<String> = FunkBucks.getAllUnlockedPinIDs();
+                final unlockedPins:Array<String> = FBSave.getAllUnlockedPinIDs();
                 for (pin in unlockedPins)
                 {
                     result.push(Paths.image('ui/funkbucks/pins/$pin'));
@@ -109,6 +114,7 @@ class PinBoard extends MusicBeatSubState
             {
                 result.push(Paths.sound('ui/freeplay/sounds/unfavorite'));
             }
+            default:
         }
 
         return result;
@@ -121,25 +127,10 @@ class PinBoard extends MusicBeatSubState
 
     override function create():Void
     {
-        var pinJSON = FunkBucks.pinData;
-        PIN_RARITIES = ReflectUtil.getAnonymousFieldsOf(pinJSON);
-
-        PIN_RARITIES = PIN_RARITIES.filter(function(rarity)
+        PIN_RARITIES = FunkBucks.pinData.filter(function(rarity:PinRarity)
         {
-            return ReflectUtil.getAnonymousField(pinJSON, rarity).pins.length > 0;
+            return rarity.pins.length > 0;
         });
-
-        var rarityByOrder = function(a, b) {
-            return FlxSort.byValues(-1, ReflectUtil.getAnonymousField(pinJSON, a).order, ReflectUtil.getAnonymousField(pinJSON, b).order);
-        }
-        PIN_RARITIES.sort(rarityByOrder);
-
-        var a:Int = 0;
-        for (tier in PIN_RARITIES)
-        {
-            PINS_BY_RARITY[a] = ReflectUtil.getAnonymousField(pinJSON, tier).pins;
-            a++;
-        }
 
         subCamHUD = new FunkinCamera("pinsSubCamHUD");
 		FlxG.cameras.add(subCamHUD, false);
@@ -160,8 +151,7 @@ class PinBoard extends MusicBeatSubState
         cursor = new FunkinSprite(60, 140).loadTexture("ui/funkbucks/pin-board/cursor");
         add(cursor);
 
-        unlockedPinsData = FunkBucks.getUnlockedPins();
-        // trace(unlockedPinsData);
+        unlockedPinsData = FBSave.getUnlockedPins();
 
         var currentRow:Int = -1;
         var categoryRow:Int = -1;
@@ -170,11 +160,13 @@ class PinBoard extends MusicBeatSubState
         var hiddenOffset:Int = 0;
         for (i in 0...PIN_RARITIES.length)
         {
-            var pinsInRarity:Int = 0;
-            pinRows = Math.ceil(PINS_BY_RARITY[i].length / PINS_PER_ROW);
-            raritiesByFirstRow.push([PIN_RARITIES[i], currentRow + 1]);
+            PIN_RARITY_ORDER.push(PIN_RARITIES[i].name);
 
-            for (j in 0...PINS_BY_RARITY[i].length)
+            var pinsInRarity:Int = 0;
+            pinRows = Math.ceil(PIN_RARITIES[i].pins.length / PINS_PER_ROW);
+            //raritiesByFirstRow.push([PIN_RARITIES[i], currentRow + 1]);
+
+            for (j in 0...PIN_RARITIES[i].pins.length)
             {
                 if (j % PINS_PER_ROW == 0)
                 {
@@ -183,7 +175,8 @@ class PinBoard extends MusicBeatSubState
                     hiddenOffset = 0;
                 }
 
-                var pinData = PINS_BY_RARITY[i][j];
+                // yes, this is probably stupid
+                var pinData:PinData = FunkBucks.fetchPinByID(PIN_RARITIES[i].pins[j].id);
                 var isPinUnlocked:Bool = unlockedPinsData.exists(pinData.id);
                 if (FunkBucks.debug_pins != null) isPinUnlocked = FunkBucks.debug_pins;
 
@@ -201,7 +194,7 @@ class PinBoard extends MusicBeatSubState
 
                 var pin:PinSprite = new PinSprite(pinX, pinY);
                 pin.position = [pinColumn, currentRow];
-                pin.rarity = PIN_RARITIES[i];
+                pin.rarity = PIN_RARITIES[i].name;
                 if (isPinUnlocked)
                 {
                     unlockedPins++;
@@ -224,9 +217,9 @@ class PinBoard extends MusicBeatSubState
                 pinsInRarity++;
             }
 
-            var tc:String = ReflectUtil.getAnonymousField(pinJSON, PIN_RARITIES[i]).color;
+            var tc:String = PIN_RARITIES[i].color;
             var star:String = unlockedPinsPerRarity[i] >= pinsInRarity ? '${FBIcon.Star} ' : '';
-            var rarityText = new BAText(PIN_X_START - 24, textOffset, '<b>$star<c=$tc>${PIN_RARITIES[i]}</c> <s=0.5>(${(unlockedPinsPerRarity[i] ?? 0)}/$pinsInRarity)</s>${(FunkBucks.debug_pins ? " <c=FF0000>*</c>" : "")}</b>');
+            var rarityText = new BAText(PIN_X_START - 24, textOffset, '<b>$star<c=$tc>${PIN_RARITIES[i].name}</c> <s=0.5>(${(unlockedPinsPerRarity[i] ?? 0)}/$pinsInRarity)</s>${(FunkBucks.debug_pins ? " <c=FF0000>*</c>" : "")}</b>');
             rarityText.scale.set(0.8, 0.8);
             add(rarityText);
 
@@ -241,18 +234,18 @@ class PinBoard extends MusicBeatSubState
 
         menuFooter = new FunkinSprite(0, 620);
         menuFooter.makeSolidColor(FlxG.width, 100, 0xFF000000);
-        menuFooter.screenCenter(0x01);
+        menuFooter.screenCenter(X);
         add(menuFooter);
 
         var __shader:ImposePatternShader = new ImposePatternShader();
         __shader.setBlend(0);
-        __shader.setValues([menuFooter.width, menuFooter.height], Assets.getBitmapData(Paths.image("ui/funkbucks/dialogue/pattern-diamonds")),
+        __shader.setValues([Std.int(menuFooter.width), Std.int(menuFooter.height)], Assets.getBitmapData(Paths.image("ui/funkbucks/dialogue/pattern-diamonds")),
             0xFF191919, 5.0, [-0.05, -0.1], 0.5);
         menuFooter.shader = __shader;
 
         rarityIcons = new PinRarityIconGroup(FlxG.width / 2, 710);
         rarityIcons.cameras = [subCamHUD];
-        rarityIcons.parentState = super;
+        rarityIcons.parentState = this;
         add(rarityIcons);
 
         pinPreviewBlack = new FunkinSprite(-2, -2).makeSolidColor(FlxG.width + 4, FlxG.height + 4, 0xFF000000);
@@ -357,14 +350,14 @@ class PinBoard extends MusicBeatSubState
         super.create();
     }
 
-    public function update(elapsed:Float):Void
+    override public function update(elapsed:Float):Void
     {
         if (controls.BACK_P)
         {
             goBack();
         }
 
-        menuFooter.shader.update(elapsed);
+        //menuFooter.shader.update(elapsed);
 
         handleControls(elapsed);
         handleTouchControls();
@@ -531,11 +524,11 @@ class PinBoard extends MusicBeatSubState
         }
     }
 
-    function quickSwitchRarity(change:Int = 0):Void
+    public function quickSwitchRarity(change:Int = 0):Void
     {
-        var newRarityIndex:Int = FBUtil.wrapAround(PIN_RARITIES.indexOf(currentRarity) + change, 0, PIN_RARITIES.length - 1);
-        currentRarity = PIN_RARITIES[newRarityIndex];
-        selectedPin = pins.filter(function(pin) {
+        var newRarityIndex:Int = FBUtil.wrapAround(PIN_RARITY_ORDER.indexOf(currentRarity) + change, 0, PIN_RARITIES.length - 1);
+        currentRarity = PIN_RARITIES[newRarityIndex].name;
+        selectedPin = pins.filter(function(pin:PinSprite) {
             return pin.rarity == currentRarity;
         })[0];
         cursorX = selectedPin.position[0];
@@ -562,7 +555,7 @@ class PinBoard extends MusicBeatSubState
         previewPin.isUnknown = !selectedPin.isUnlocked;
         var name:String = previewPin.isUnknown ? "???" : selectedPin.name;
         var description:String = previewPin.isUnknown ? selectedPin.lockedText : selectedPin.description;
-        previewPin.setupPin(selectedPin.pID, name, selectedPin.description, selectedPin.scaleOverride, 1.0, true);
+        previewPin.setupPin(selectedPin.pID, name, selectedPin.description, selectedPin.scaleOverride, 1.0);
         previewPin.shader = selectedPin.shader;
         previewPin.visible = true;
         for (obj in [cursor, menuFooter, rarityIcons])
@@ -573,7 +566,7 @@ class PinBoard extends MusicBeatSubState
         FlxTween.tween(previewPin, { x: FlxG.width / 2 - previewPin.width / 2, y: FlxG.height / 2 - previewPin.height / 2 - 10 }, 1.0, { ease: FlxEase.quintOut });
         FlxTween.tween(previewPin.scale, { x: previewPin.scaleOverride * 2, y: previewPin.scaleOverride * 2 }, 1.0, { ease: FlxEase.backOut });
 
-        var rarityColor:String = selectedPin.rarity == "Unknown" ? "7F7F7F" : ReflectUtil.getAnonymousField(FunkBucks.pinData, selectedPin.rarity).color;
+        var rarityColor:String = selectedPin.rarity == "Unknown" ? "7F7F7F" : FunkBucks.pinData.filter(rarity -> rarity.name == selectedPin.rarity)[0].color;
         pinName.text = '${previewPin.name}\n\n<s=0.75><c=$rarityColor>${selectedPin.rarity}</c></s>';
         pinDescription.text = previewPin.isUnknown ? previewPin.lockedText : previewPin.description ?? "";
         pinArtist.text = selectedPin.artist != null ? 'Created by: ${selectedPin.artist}' : "";

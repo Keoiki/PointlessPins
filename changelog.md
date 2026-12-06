@@ -11,8 +11,8 @@
     - 4 Legendary
     - 1 Mythic
     - 2 Special
-- Added the "Fancy Coffret" box, with a cost of 200 FunkBucks.
-- Added the "Glimmering Pouch" box, with a cost of 600 FunkBucks.
+- Added the "Fancy Coffret" box, with a cost of 150 FunkBucks.
+- Added the "Glimmering Pouch" box, with a cost of 400 FunkBucks.
 - Added Melody Stones.
     - They have a rare chance to be obtained after completing a song.
     - Your chance to obtain one increases with each song completed, up to 20% at 100 songs.
@@ -76,6 +76,8 @@
 ### Removals
 
 - "Removed" Ophelia.
+- Removed update notifications due to blacklists.
+    - Hopefully this can be brought back once mod permissions system is added in like 2050 idk
 
 ### Pin Changes
 

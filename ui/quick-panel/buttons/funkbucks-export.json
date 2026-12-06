@@ -1,0 +1,17 @@
+{
+    "version": "1.0.0",
+    "text": "PP - Export",
+    "icon": "funkbuck-shop",
+    "description": "Hold M for mobile.",
+    "action": "none",
+    "panel": "mainmenu",
+    "order": 7,
+    "transitioning": false,
+    "buttonAnim": {
+        "animType": "sparrow",
+        "idleName": "idle",
+        "idlePrefix": "icon-idle0",
+        "acceptName": "accept",
+        "acceptPrefix": "icon-accept0"
+    }
+}

@@ -4,8 +4,9 @@ import Date;
 import flixel.FlxSprite;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup;
+import openfl.display.BlendMode;
 
-class Clock extends FunkinGroup
+class Clock extends FunkinGroup<FlxSprite>
 {
     var clock:FunkinSprite;
     var handHour:FlxSprite;
@@ -25,7 +26,7 @@ class Clock extends FunkinGroup
         clockShadow.scrollFactor.set(0.85, 0.85);
         clockShadow.zIndex = -1;
         clockShadow.setColorTransform(0, 0, 0, 1, 0, 0, 0, -(255 * 0.75));
-        clockShadow.blend = 9;
+        clockShadow.blend = BlendMode.MULTIPLY;
         this.add(clockShadow);
 
         clock = new FunkinSprite(0, 0).loadTexture("ui/funkbucks/shop/clock");
@@ -33,7 +34,6 @@ class Clock extends FunkinGroup
         clock.scrollFactor.set(0.85, 0.85);
         this.add(clock);
 
-        //handHour = new FunkinSprite(0, 0).loadTexture("shop/clockHandHour");
         handHour = new FlxSprite(0, 0).makeGraphic(4, 25, 0xFF000000);
         handHour.scrollFactor.set(0.85, 0.85);
         handHour.zIndex = 2;
@@ -42,7 +42,6 @@ class Clock extends FunkinGroup
         handHour.localY = 45;
         this.add(handHour);
 
-        //handMinute = new FunkinSprite(0, 0).loadTexture("shop/clockHandMinute");
         handMinute = new FlxSprite(0, 0).makeGraphic(4, 50, 0xFF000000);
         handMinute.scrollFactor.set(0.85, 0.85);
         handMinute.zIndex = 3;

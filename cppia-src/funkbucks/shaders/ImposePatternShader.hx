@@ -1,7 +1,9 @@
 package funkbucks.shaders;
 
-import Math;
 import flixel.addons.display.FlxRuntimeShader;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
+import openfl.display.BitmapData;
 
 class ImposePatternShader extends FlxRuntimeShader
 {

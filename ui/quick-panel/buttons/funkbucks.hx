@@ -7,19 +7,19 @@ import funkin.ui.transition.Transition.TransitionType;
 import funkin.ui.quickpanel.QuickPanelState;
 import funkin.ui.quickpanel.PanelActions;
 
-class FunkbucksShopPanelEntry extends PanelEntry
+class FunkBucksShopPanelEntry extends PanelEntry
 {
     public function new()
     {
-      super('funkbucks');
+        super('funkbucks');
     }
 
     override public function onAccept():Void
     {
         QuickPanelState.stopMusic();
-        Transition.switchState(() -> new funkbucks.Shop(), {
-            assetQuery: funkbucks.Shop.queryAssets,
-            transition: TransitionType.BlackWithThrobber(FadeType.Fade("North"), FadeType.Fade("South"))
+        Transition.switchState(() -> new funkbucks.states.Shop(), {
+            assetQuery: funkbucks.states.Shop.queryAssets,
+            transition: TransitionType.BlackWithThrobber(FadeType.Fade(North), FadeType.Fade(South))
         });
     }
 }

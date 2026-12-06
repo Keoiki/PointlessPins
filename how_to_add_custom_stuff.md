@@ -39,7 +39,7 @@ Do note that:
   * If you do want to show a pin is unlocked immediately, you can create an Unlock State and open it immediately:
 ```haxe
 // ... be mindful of where you open it though as it may interfere with other game functions.
-import funkbucks.PinUnlockState;
+import funkbucks.states.PinUnlockState;
 // ...
 var substate = new PinUnlockState("pinID");
 openSubState(substate);

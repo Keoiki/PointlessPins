@@ -1,7 +1,7 @@
 package funkbucks.dialog;
 
 import funkbucks.FunkBucks;
-import funkbucks.Shop;
+import funkbucks.states.Shop;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;

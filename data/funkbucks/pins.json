@@ -1,7 +1,8 @@
-{
-    "Common": {
-        "order": 0,
+[
+    {
+        "name": "Common",
         "color": "FFFFFF",
+        "order": 0,
         "pins":
         [
             { "id": "boyfriend", "name": "Boyfriend", "scale": 0.47 },
@@ -40,9 +41,10 @@
             { "id": "penguin-ltf", "name": "Penguin", "description": "Eager to prove that penguins aren't flightless.", "source": "Learn to Fly #GAME#", "scale": 0.48 }
         ]
     },
-    "Uncommon": {
-        "order": 100,
+    {
+        "name": "Uncommon",
         "color": "2BFF31",
+        "order": 100,
         "pins":
         [
             { "id": "boyfriend-christmas", "name": "Boyfriend <s=0.5>(Christmas)</s>" },
@@ -71,9 +73,10 @@
             { "id": "fireice-adofai", "name": "Fire and Ice", "description": "Try not to break their equilibrium.", "source": "A Dance of <c=F76243>Fire</c> and <c=5CAADC>Ice</c> #GAME#" }
         ]
     },
-    "Rare": {
-        "order": 200,
+    {
+        "name": "Rare",
         "color": "2A4DFF",
+        "order": 200,
         "pins":
         [
             { "id": "nessie-funkinnews", "name": "Nessie", "source": "\"Funkin News\" Twitter #INTERNET#" },
@@ -94,9 +97,10 @@
             { "id": "hatkid-ahit", "name": "Hat Kid", "description": "Has anyone seen her lost Time Pieces?", "source": "A Hat in Time #GAME#" }
         ]
     },
-    "Epic": {
-        "order": 300,
+    {
+        "name": "Epic",
         "color": "A426FF",
+        "order": 300,
         "pins":
         [
             { "id": "melodystone", "name": "Melody Stone", "description": "Rare, Blue, and Sparkly! <c=67B1D8>Ophelia</c> loves these.", "special": true, "lockedText": "Earn a total of 5 Melody Stones." },
@@ -111,9 +115,10 @@
             { "id": "violastro-vv", "name": "Violastro", "description": "Don't mistake his eyes for mere shades.", "source": "Vibrant Venture #GAME#" }
         ]
     },
-    "Legendary": {
-        "order": 400,
+    {
+        "name": "Legendary",
         "color": "FFB51C",
+        "order": 400,
         "pins":
         [
             { "id": "hundrec", "name": "Hundrec", "description": "\"This is Hundrec, Production Manager for The Funkin' Crew.\"" },
@@ -122,9 +127,10 @@
             { "id": "rank-goldperfect", "name": "Golden Perfect Rank", "description": "Did you know this rank grants an extra +50% FunkBucks? <s=0.75><c=FFB51C>Well now you do.</c></s>", "special": true, "lockedText": "Complete any song with a certain rank." }
         ]
     },
-    "Mythic": {
-        "order": 500,
+    {
+        "name": "Mythic",
         "color": "FF57F7",
+        "order": 500,
         "pins":
         [
             { "id": "weekend1kid", "name": "Leashed Kid" },
@@ -132,14 +138,16 @@
             { "id": "charon-adofai", "name": "Charon", "description": "\"If I need to I will reincarnate and let <c=FACD70>samsara</c> burn!\" · . ° (≥O≤) ° . ·\n<a=0.75><s=0.75><i><c=FC727C>REINCARNA✝ION!! Idol Graduation</c> - <c=7773FC>Cosmic Radio 2024</c></i></s></a>", "source": "A Dance of <c=F76243>Fire</c> and <c=5CAADC>Ice</c> #GAME#" }
         ]
     },
-    "Divine": {
-        "order": 600,
+    {
+        "name": "Divine",
         "color": "66FFFF",
+        "order": 600,
         "pins": [ ]
     },
-    "Special": {
-        "order": 700,
+    {
+        "name": "Special",
         "color": "FF4C50",
+        "order": 700,
         "pins":
         [
             { "id": "spaghetti", "name": "Spaghetti", "description": "This isn't a hotspot, sorry!", "special": true, "lockedText": "Complete a certain song." },
@@ -149,4 +157,4 @@
             { "id": "tuntematon", "name": "", "special": true, "hidden": true }
         ]
     }
-}
+]

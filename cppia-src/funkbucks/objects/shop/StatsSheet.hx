@@ -1,11 +1,14 @@
 package funkbucks.objects.shop;
 
 import balphabet.BAText;
+import flixel.FlxSprite;
+import funkbucks.FBSave;
 import funkbucks.FunkBucks;
+import funkbucks.FunkXP;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup;
 
-class StatsSheet extends FunkinGroup
+class StatsSheet extends FunkinGroup<FlxSprite>
 {
     public function new(x:Float, y:Float):Void
     {
@@ -24,19 +27,20 @@ ${FBIcon.CardboardBox} Cardboard Boxes opened:
 ${FBIcon.SmallGiftbox} Small Giftboxes opened:
 ${FBIcon.FancyCoffret} Fancy Coffrets opened:
 ${FBIcon.GlimmeringPouch} Glimmering Pouches opened:
-${FBIcon.Calendar} Daily Songs completed:', { baseColor: "2D2E48" });
+${FBIcon.Calendar} Daily Songs completed:
+<s=0.75>LVL: ${FunkXP.level} - ${FunkXP.xp % 100} / 100 XP</s>', { baseColor: "2D2E48" });
         statNames.zIndex = 1;
         statNames.localScale.set(0.5, 0.5);
         this.add(statNames);
 
-        var statCounts:BAText = new BAText(0, 0, '${FunkBucks.getFunkCoinsLifetime()}
-${FunkBucks.getBlueJewelsLifetime()}
-${FunkBucks.getOpenedBoxCount("cardboard") + FunkBucks.getOpenedBoxCount("smallgiftbox") + FunkBucks.getOpenedBoxCount("fancycoffret") + FunkBucks.getOpenedBoxCount("glimmeringpouch")}
-${FunkBucks.getOpenedBoxCount("cardboard")}
-${FunkBucks.getOpenedBoxCount("smallgiftbox")}
-${FunkBucks.getOpenedBoxCount("fancycoffret")}
-${FunkBucks.getOpenedBoxCount("glimmeringpouch")}
-${FunkBucks.save.dailiesCompleted}', { baseColor: "2D2E48", alignment: "right" });
+        var statCounts:BAText = new BAText(0, 0, '${FBSave.getFunkBucksTotal()}
+${FBSave.getMelodyStonesTotal()}
+${FBSave.getOpenedBoxCount("cardboard") + FBSave.getOpenedBoxCount("smallgiftbox") + FBSave.getOpenedBoxCount("fancycoffret") + FBSave.getOpenedBoxCount("glimmeringpouch")}
+${FBSave.getOpenedBoxCount("cardboard")}
+${FBSave.getOpenedBoxCount("smallgiftbox")}
+${FBSave.getOpenedBoxCount("fancycoffret")}
+${FBSave.getOpenedBoxCount("glimmeringpouch")}
+${FBSave.getCompletedDailyCount()}', { baseColor: "2D2E48", alignment: "right" });
         statCounts.zIndex = 2;
         statCounts.localX = 700;
         statCounts.localScale.set(0.5, 0.5);
