@@ -39,6 +39,8 @@ class ZipUtil
         'unused/',
         'shared/',
         'export/',
+        'data/characters/',
+        'data/stickerpacks/',
         'scripts/awards/',
         'scripts/characters/',
         'scripts/dialog/',
