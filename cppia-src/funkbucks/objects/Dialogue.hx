@@ -279,7 +279,7 @@ class Dialogue extends FunkinGroup<FlxSprite>
             }
         }
 
-        //patternShader.update(elapsed);
+        patternShader.update(elapsed);
     }
 
     public function doNextLine():Void

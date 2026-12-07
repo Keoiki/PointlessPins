@@ -71,6 +71,7 @@ class PinBoard extends MusicBeatSubState
     var cursor:FunkinSprite;
     var pins:Array<PinSprite> = [];
     var menuFooter:FunkinSprite;
+    var patternShader:ImposePatternShader;
     var rarityIcons:PinRarityIconGroup;
 
     var isViewingPin:Bool = false;
@@ -237,11 +238,11 @@ class PinBoard extends MusicBeatSubState
         menuFooter.screenCenter(X);
         add(menuFooter);
 
-        var __shader:ImposePatternShader = new ImposePatternShader();
-        __shader.setBlend(0);
-        __shader.setValues([Std.int(menuFooter.width), Std.int(menuFooter.height)], Assets.getBitmapData(Paths.image("ui/funkbucks/dialogue/pattern-diamonds")),
+        patternShader = new ImposePatternShader();
+        patternShader.setBlend(0);
+        patternShader.setValues([Std.int(menuFooter.width), Std.int(menuFooter.height)], Assets.getBitmapData(Paths.image("ui/funkbucks/dialogue/pattern-diamonds")),
             0xFF191919, 5.0, [-0.05, -0.1], 0.5);
-        menuFooter.shader = __shader;
+        menuFooter.shader = patternShader;
 
         rarityIcons = new PinRarityIconGroup(FlxG.width / 2, 710);
         rarityIcons.cameras = [subCamHUD];
@@ -357,7 +358,7 @@ class PinBoard extends MusicBeatSubState
             goBack();
         }
 
-        //menuFooter.shader.update(elapsed);
+        patternShader.update(elapsed);
 
         handleControls(elapsed);
         handleTouchControls();
