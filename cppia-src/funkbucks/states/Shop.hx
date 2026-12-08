@@ -73,7 +73,6 @@ class Shop extends MusicBeatState
 
     public var clock:Clock;
     public var dailyBoard:DailyBoard;
-    // public var cloverEventButton:FunkinSprite;
 
     var counterItems:Array<FlxSprite> = [];
     public var skcItem1:FunkinSprite;
@@ -236,12 +235,6 @@ class Shop extends MusicBeatState
         clock = new Clock(1168 - spriteNudge, -200);
         clock.zIndex = -993;
         add(clock);
-
-        // cloverEventButton = new FunkinSprite(2055 - spriteNudge, -250).makeSolidColor(150, 150, 0xFF00FF00);
-        // cloverEventButton.scrollFactor.set(0.85, 0.85);
-        // cloverEventButton.zIndex = -990;
-        // cloverEventButton.visible = FunkBucks.getUnlockedPinsCount() >= 30;
-        // add(cloverEventButton);
 
         lighting = new FunkinSprite(-800, -440).makeSolidColor(3000, 1600, 0xFFFFC38B);
         lighting.zIndex = 10000;
@@ -861,13 +854,7 @@ class Shop extends MusicBeatState
         }
     }
 
-    function checkForEvents():Void
-    {
-        // if (FunkBucks.getUnlockedPinsCount() >= 50 && FunkBucks.getEvent("cloverCoinButton") == 0)
-        // {
-            // cloverEventButton.visible = true;
-        // }
-    }
+    function checkForEvents():Void { }
 
     override function onFocus():Void
     {

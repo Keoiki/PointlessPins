@@ -337,11 +337,13 @@ class BoxMenu extends MusicBeatSubState
         {
             if (box.price > 0)
             {
-                FBSave.addFunkBucks(-box.price, false);
+                FBSave.addFunkBucks(-box.price);
                 FBSave.addOpenedBox(box.bID);
             }
             if (FBSave.getFreeBoxCount(box.bID) > 0) FBSave.addFreeBox(box.bID, -1);
         }
+
+        Shop.instance.moneyHUD.showBuckChange(-box.price);
         
         var randomPin:String = box.rollRandomRarityPin();
         var unlockState:PinUnlockState = new PinUnlockState(randomPin);

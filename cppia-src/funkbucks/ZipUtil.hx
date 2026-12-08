@@ -74,7 +74,7 @@ class ZipUtil
      */
     public function packageMod():Void
     {
-        final exportPath:String = '$PATH/export/pointlesspins-2_0_0${(exportToMobile ? '-mobile' : '')}-wip.fnfmod';
+        final exportPath:String = '$PATH/export/pointlesspins-2_0_0${(exportToMobile ? '-mobile' : '-desktop')}-wip.fnfmod';
         makeEntries(PATH);
         FileUtil.saveFilesAsZIPToPath(zipEntries, exportPath, FileWriteMode.Force);
     }

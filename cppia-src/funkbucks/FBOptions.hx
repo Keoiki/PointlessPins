@@ -15,6 +15,7 @@ class FBOptions extends Module
         super("FBOptions", -200000, { state: OptionsState });
     }
 
+    /*
     override public function onCreate(event:ScriptEvent):Void
     {
         if (FBSave.data.modifierText == null)
@@ -26,7 +27,6 @@ class FBOptions extends Module
 
     override public function onStateChangeEnd(event:StateChangeScriptEvent):Void
     {
-        /*
         var state:OptionsState = cast(event.targetState, OptionsState);
 
         @:privateAccess
@@ -52,6 +52,6 @@ class FBOptions extends Module
             );
         }
         super.onStateChangeEnd(event);
-        */
     }
+    */
 }

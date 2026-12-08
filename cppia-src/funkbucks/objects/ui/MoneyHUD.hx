@@ -11,6 +11,7 @@ import funkin.assets.Assets;
 import funkin.assets.Paths;
 import funkin.audio.FunkinSound;
 import funkin.group.FunkinGroup;
+import funkin.util.ReflectUtil;
 
 class MoneyHUD extends FunkinGroup<FlxSprite>
 {
@@ -75,6 +76,7 @@ class MoneyHUD extends FunkinGroup<FlxSprite>
         setDisplay(true, true);
     }
 
+    var buckSoundTimer:Float;
     override function update(elapsed:Float)
     {
         this.cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
@@ -103,6 +105,12 @@ class MoneyHUD extends FunkinGroup<FlxSprite>
         if (background.localAlpha <= 0.01)
         {
             background.width = 1;
+        }
+
+        if (buckSoundTimer > 0)
+        {
+            buckSoundTimer -= elapsed;
+            buckSoundTimer = Math.max(0, buckSoundTimer);
         }
 
         super.update(elapsed);
@@ -192,17 +200,16 @@ class MoneyHUD extends FunkinGroup<FlxSprite>
         init = false;
     }
 
-    public function showBuckChange(diff:Float):Void
+    public function showBuckChange(diff:Float, ?noAnim:Bool = false):Void
     {
-        buckText.text = '<b>${FBSave.getFunkBucks()}</b> ${FBIcon.Buck}';
-
-        if (!currentDisplayBucks) return;
+        if (!currentDisplayBucks)
+        {
+            buckText.text = '<b>${FBSave.getFunkBucks()}</b> ${FBIcon.Buck}';
+            return;
+        }
 
         FlxTween.completeTweensOf(buckText);
         FlxTween.cancelTweensOf(buckDiffText);
-
-        FlxTween.tween(buckText, { localY: 16 }, 0.6, { ease: FlxEase.bounceOut, type: 16 });
-        if (currentDisplayJewels) FlxTween.tween(jewelText, { localX: -(buckText.width + 20) }, 1, { ease: FlxEase.cubeOut });
 
         var prefix:String = "";
         var _color:String = "FFFFFF";
@@ -229,9 +236,43 @@ class MoneyHUD extends FunkinGroup<FlxSprite>
         FlxTween.tween(buckDiffText, { localY: 60 }, 4, { ease: FlxEase.circOut });
         FlxTween.tween(buckDiffText, { localAlpha: 1 }, 0.2, { ease: FlxEase.cubeOut });
         FlxTween.tween(buckDiffText, { localAlpha: 0 }, 1, { startDelay: 3, ease: FlxEase.cubeOut });
-        if (sound != "") FunkinSound.playOnce('ui/freeplay/sounds/$sound');
 
-        setDisplay(null, null, currentBGAlpha);
+        if (noAnim)
+        {
+            FlxTween.tween(buckText, { localY: 16 }, 0.6, { ease: FlxEase.bounceOut, type: 16 });
+            if (currentDisplayJewels) FlxTween.tween(jewelText, { localX: -(buckText.width + 20) }, 1, { ease: FlxEase.cubeOut });
+            if (sound != "") FunkinSound.playOnce('ui/freeplay/sounds/$sound');
+            setDisplay(null, null, currentBGAlpha);
+        }
+        else
+        {
+            final prevTotal:Float = FBSave.getFunkBucks() - diff;
+            final easeToUse:Null<Float->Float> = ReflectUtil.field(FlxEase, 'quadOut');
+            FlxTween.num(prevTotal, FBSave.getFunkBucks(), 1.5, { ease: easeToUse, onComplete: function(_:FlxTween)
+            {
+                buckText.text = '<b>${FBSave.getFunkBucks()}</b> ${FBIcon.Buck}';
+                FlxTween.tween(buckText, { localY: 0 }, 1, { ease: FlxEase.cubeOut });
+                if (currentDisplayJewels) FlxTween.tween(jewelText, { localX: -(buckText.width + 20) }, 1, { ease: FlxEase.cubeOut });
+                setDisplay(null, null, currentBGAlpha);
+            }},
+            updateBuckValue);
+        }
+    }
+
+    var _prevBuckValue:Int = 0;
+    function updateBuckValue(value:Float):Void
+    {
+        if (_prevBuckValue != Math.ceil(value))
+        {
+            buckText.text = '<b>${Math.ceil(value)}</b> ${FBIcon.Buck}';
+            buckText.localY += 1 / 25;
+            if (buckSoundTimer <= 0.0)
+            {
+                FunkinSound.playOnce('ui/freeplay/sounds/favorite');
+                buckSoundTimer = 0.035;
+            }
+        }
+        _prevBuckValue = Math.ceil(value);
     }
 
     public function showJewelChange(diff:Float):Void

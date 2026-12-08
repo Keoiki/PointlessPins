@@ -11,7 +11,7 @@ using StringTools;
 
 class Shopkeeper extends FunkinSprite
 {
-    static var annoyance:Int = 0;
+    public static var annoyance:Int = 0;
     public var name:String;
     var talkAnim:String = "";
     var shop:Shop;
@@ -179,7 +179,7 @@ class Shopkeeper extends FunkinSprite
     /**
      * Play an animation. Doesn't change eye or mouth frame, for that, use `playAnimSwap`.
      **/
-    function playAnimation(name:String, looped:Bool = false, forced:Bool = false):Void
+    public function playAnimation(name:String, looped:Bool = false, forced:Bool = false):Void
     {
         animation.play(name + suffix, forced);
         animation.curAnim.looped = looped;
@@ -190,7 +190,7 @@ class Shopkeeper extends FunkinSprite
      * 
      * Shorthand alias for `playAnimation`.
      **/
-    function playAnim(name:String, looped:Bool = false, forced:Bool = false):Void
+    public function playAnim(name:String, looped:Bool = false, forced:Bool = false):Void
     {
         playAnimation(name, looped, forced);
     }
@@ -202,7 +202,7 @@ class Shopkeeper extends FunkinSprite
      * 
      * Some animations have dedicated facial animations, for those, use `playAnimation`.
      **/
-    function playAnimSwap(name:Null<String> = null, eyeName:Null<String> = null, mouthName:Null<String> = null, looped:Bool = false, forced:Bool = false):Void
+    public function playAnimSwap(name:Null<String> = null, eyeName:Null<String> = null, mouthName:Null<String> = null, looped:Bool = false, forced:Bool = false):Void
     {
         if (name != null)
         {
@@ -239,7 +239,7 @@ class Shopkeeper extends FunkinSprite
     /**
      * Make the shopkeeper talk. This only works with April so far because only her animation names support the naming scheme below.
      */
-    function talk():Void
+    public function talk():Void
     {
         // Do not talk again during talking.
         // This is mainly because of prevMouthFrame.
@@ -267,7 +267,7 @@ class Shopkeeper extends FunkinSprite
     /**
      * Make the shopkeeper stop talking immediately. Quickly skipping dialogue used to mess up the mouth and the talking flag.
      */
-    function stopTalking():Void
+    public function stopTalking():Void
     {
         FlxTween.cancelTweensOf(mouth.scale);
         FlxTween.cancelTweensOf(mouth.skew);
@@ -318,7 +318,7 @@ class Shopkeeper extends FunkinSprite
         }
     }
 
-    final APRIL_EYES:StringMap<Int> =
+    public final APRIL_EYES:StringMap<Int> =
     [
         "sideTemplate" => 0,
         "frontTemplate" => 1,
@@ -333,7 +333,7 @@ class Shopkeeper extends FunkinSprite
         "sideBlink" => 10
     ];
 
-    final APRIL_MOUTHS:StringMap<Int> =
+    public final APRIL_MOUTHS:StringMap<Int> =
     [
         "normal" => 0,
         "open" => 1,

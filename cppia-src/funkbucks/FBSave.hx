@@ -131,13 +131,14 @@ class FBSave
 
     // FUNKBUCKS
 
-    public static function addFunkBucks(amount:Int = 0, addTotal:Bool = true):Void
+    public static function addFunkBucks(amount:Int = 0):Void
     {
+        return;
         data.funkbucks += amount;
-        if (addTotal)
+        if (amount > 0)
         {
             // Never decrease this value.
-            data.funkbucksTotal += Std.int(Math.max(0, amount));
+            data.funkbucksTotal += amount;
         }
         save();
         trace('Current FunkBucks: ${data.funkbucks}');
@@ -156,13 +157,13 @@ class FBSave
 
     // MELODY STONES
 
-    public static function addMelodyStones(amount:Int = 0, addTotal:Bool = true):Void
+    public static function addMelodyStones(amount:Int = 0):Void
     {
         data.melodyStones += amount;
-        if (addTotal)
+        if (amount > 0)
         {
             // Never decrease this value.
-            data.melodyStonesTotal += Std.int(Math.max(0, amount));
+            data.melodyStonesTotal += amount;
         }
         save();
     }
